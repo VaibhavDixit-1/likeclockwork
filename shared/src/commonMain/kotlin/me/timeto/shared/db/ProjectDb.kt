@@ -3,140 +3,113 @@ package me.timeto.shared.db
 import app.cash.sqldelight.coroutines.asFlow
 import dbsq.ProjectSq
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.jsonArray
-import me.timeto.shared.backups.Backupable__Holder
-import me.timeto.shared.backups.Backupable__Item
-import me.timeto.shared.getInt
-import me.timeto.shared.getIntOrNull
-import me.timeto.shared.getString
-import me.timeto.shared.toJsonArray
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
+import me.timeto.shared.time
 
 data class ProjectDb(
     val id: String,
     val name: String,
-    val status: Status,
-    val due_date: Int?,
-    val estimate: Int?,
-    val sort: Int,
-) : Backupable__Item {
+    val activity_id: Int?,
+    val due_date: String?,
+    val archived_at: Int?,
+    val root_task_id: String?,
+    val created_at: Int,
+    val modified_at: Int,
+) {
 
-    enum class Status(val value: String) {
-        Active("active"),
-        Completed("completed"),
-        Archived("archived");
+    val isArchived: Boolean
+        get() = archived_at != null
 
-        companion object {
-            fun fromValue(value: String): Status =
-                entries.firstOrNull { it.value == value } ?: Active
+    companion object {
+
+        suspend fun selectAll(): List<ProjectDb> = dbIo {
+            db.projectQueries.selectAll().asList { toDb() }
         }
-    }
 
-    companion object : Backupable__Holder {
-        fun selectAllSorted(): List<ProjectDb> =
-            db.projectQueries.selectAllSorted().executeAsList().map { it.toDb() }
-
-        fun selectAllSortedFlow(): Flow<List<ProjectDb>> =
-            db.projectQueries.selectAllSorted().asListFlow { toDb() }
+        fun selectAllFlow(): Flow<List<ProjectDb>> =
+            db.projectQueries.selectAll().asListFlow { toDb() }
 
         suspend fun selectByIdOrNull(id: String): ProjectDb? = dbIo {
             db.projectQueries.selectById(id).executeAsOneOrNull()?.toDb()
         }
 
-        @OptIn(ExperimentalUuidApi::class)
         suspend fun insert(
             name: String,
-            status: Status = Status.Active,
-            dueDate: Int? = null,
-            estimate: Int? = null,
-            sort: Int = 0,
+            activityId: Int?,
+            dueDate: String?,
         ): ProjectDb = dbIo {
-            val project = ProjectDb(
-                id = Uuid.random().toString(),
-                name = name,
-                status = status,
-                due_date = dueDate,
-                estimate = estimate,
-                sort = sort,
+            val now: Int = time()
+            val projectDb = ProjectDb(
+                id = newDbId(),
+                name = validateDbName(name),
+                activity_id = activityId,
+                due_date = normalizeDate(dueDate),
+                archived_at = null,
+                root_task_id = null,
+                created_at = now,
+                modified_at = now,
             )
             db.projectQueries.insert(
-                id = project.id,
-                name = project.name,
-                status = project.status.value,
-                due_date = project.due_date,
-                estimate = project.estimate,
-                sort = project.sort,
+                id = projectDb.id,
+                name = projectDb.name,
+                activity_id = projectDb.activity_id,
+                due_date = projectDb.due_date,
+                archived_at = projectDb.archived_at,
+                root_task_id = projectDb.root_task_id,
+                created_at = projectDb.created_at,
+                modified_at = projectDb.modified_at,
             )
-            project
+            projectDb
         }
 
-        override fun backupable__getAll(): List<Backupable__Item> =
-            db.projectQueries.selectAllSorted().executeAsList().map { it.toDb() }
-
-        override fun backupable__restore(json: JsonElement) {
-            val j = json.jsonArray
-            db.projectQueries.insert(
-                id = j.getString(0),
-                name = j.getString(1),
-                status = ProjectDb.Status.fromValue(j.getString(2)).value,
-                due_date = j.getIntOrNull(3),
-                estimate = j.getIntOrNull(4),
-                sort = j.getInt(5),
+        suspend fun update(
+            id: String,
+            name: String,
+            activityId: Int?,
+            dueDate: String?,
+        ): Unit = dbIo {
+            db.projectQueries.updateById(
+                name = validateDbName(name),
+                activity_id = activityId,
+                due_date = normalizeDate(dueDate),
+                modified_at = time(),
+                id = id,
             )
         }
     }
 
-    suspend fun update(
-        name: String = this.name,
-        status: Status = this.status,
-        dueDate: Int? = due_date,
-        estimate: Int? = this.estimate,
-        sort: Int = this.sort,
-    ): Unit = dbIo {
-        db.projectQueries.updateById(
-            name = name,
-            status = status.value,
-            due_date = dueDate,
-            estimate = estimate,
-            sort = sort,
-            id = id,
-        )
+    suspend fun archive(): Unit = dbIo {
+        val now = time()
+        db.projectQueries.updateArchivedAtById(archived_at = now, modified_at = now, id = id)
     }
 
-    suspend fun delete(): Unit = dbIo {
-        db.projectQueries.deleteById(id)
+    suspend fun unarchive(): Unit = dbIo {
+        db.projectQueries.updateArchivedAtById(archived_at = null, modified_at = time(), id = id)
     }
+}
 
-    override fun backupable__getId(): String = id
+internal fun validateDbName(name: String): String {
+    val result = name.trim()
+    if (result.isEmpty())
+        throw IllegalArgumentException("Empty name")
+    return result
+}
 
-    override fun backupable__backup(): JsonElement = listOf(
-        id, name, status.value, due_date, estimate, sort,
-    ).toJsonArray()
-
-    override fun backupable__update(json: JsonElement) {
-        val j = json.jsonArray
-        db.projectQueries.updateById(
-            name = j.getString(1),
-            status = Status.fromValue(j.getString(2)).value,
-            due_date = j.getIntOrNull(3),
-            estimate = j.getIntOrNull(4),
-            sort = j.getInt(5),
-            id = j.getString(0),
-        )
-    }
-
-    override fun backupable__delete() {
-        db.projectQueries.deleteById(id)
-    }
+internal fun normalizeDate(date: String?): String? {
+    val result = date?.trim().orEmpty()
+    if (result.isEmpty())
+        return null
+    if (!Regex("\\d{4}-\\d{2}-\\d{2}").matches(result))
+        throw IllegalArgumentException("Use YYYY-MM-DD")
+    return result
 }
 
 private fun ProjectSq.toDb() = ProjectDb(
     id = id,
     name = name,
-    status = ProjectDb.Status.fromValue(status),
+    activity_id = activity_id,
     due_date = due_date,
-    estimate = estimate,
-    sort = sort,
+    archived_at = archived_at,
+    root_task_id = root_task_id,
+    created_at = created_at,
+    modified_at = modified_at,
 )

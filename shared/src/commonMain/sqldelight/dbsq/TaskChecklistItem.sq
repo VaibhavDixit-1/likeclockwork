@@ -1,0 +1,35 @@
+import kotlin.Int;
+
+CREATE TABLE TaskChecklistItemSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    task_id TEXT NOT NULL REFERENCES TaskSq(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    completed_at INTEGER AS Int,
+    sort_order INTEGER AS Int NOT NULL
+);
+
+selectByTaskId:
+SELECT *
+FROM TaskChecklistItemSq
+WHERE task_id=?
+ORDER BY sort_order ASC, id ASC;
+
+insert:
+INSERT INTO TaskChecklistItemSq
+VALUES ?;
+
+updateById:
+UPDATE TaskChecklistItemSq
+SET title=?, completed_at=?, sort_order=?
+WHERE id=?;
+
+deleteById:
+DELETE FROM TaskChecklistItemSq
+WHERE id=?;
+
+deleteByTaskId:
+DELETE FROM TaskChecklistItemSq
+WHERE task_id=?;
+
+deleteAll:
+DELETE FROM TaskChecklistItemSq;

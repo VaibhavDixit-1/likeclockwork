@@ -1,0 +1,37 @@
+import kotlin.Int;
+
+CREATE TABLE ListSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    color TEXT,
+    sort_order INTEGER AS Int NOT NULL,
+    activity_id INTEGER AS Int REFERENCES ActivitySq(id) ON DELETE SET NULL
+);
+
+selectAll:
+SELECT *
+FROM ListSq
+ORDER BY sort_order ASC, name COLLATE NOCASE ASC;
+
+selectById:
+SELECT *
+FROM ListSq
+WHERE id=?
+LIMIT 1;
+
+insertOrIgnore:
+INSERT OR IGNORE INTO ListSq
+(id, name, color, sort_order, activity_id)
+VALUES (?, ?, ?, ?, ?);
+
+updateById:
+UPDATE ListSq
+SET name=?, color=?, sort_order=?, activity_id=?
+WHERE id=?;
+
+deleteById:
+DELETE FROM ListSq
+WHERE id=?;
+
+deleteAll:
+DELETE FROM ListSq;

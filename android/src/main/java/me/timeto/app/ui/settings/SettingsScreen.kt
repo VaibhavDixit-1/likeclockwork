@@ -51,7 +51,6 @@ import me.timeto.app.ui.navigation.picker.NavigationPickerItem
 import me.timeto.app.ui.note_folder.NoteFolderFormFs
 import me.timeto.app.ui.notes.NotesScreenFs
 import me.timeto.app.ui.rememberVm
-import me.timeto.app.ui.repeatings.list.RepeatingsListFs
 import me.timeto.app.ui.roundedShape
 import me.timeto.app.ui.shortcuts.ShortcutFormFs
 import me.timeto.app.ui.timer.TimerSheet
@@ -161,24 +160,6 @@ fun SettingsScreen(
             state = scrollState,
             contentPadding = PaddingValues(bottom = 25.dp),
         ) {
-
-            //
-            // Repeatings
-
-            item {
-                FormPaddingSectionSection()
-                FormButton(
-                    title = "Repeating Tasks",
-                    isFirst = true,
-                    isLast = true,
-                    withArrow = true,
-                    onClick = {
-                        navigationFs.push {
-                            RepeatingsListFs()
-                        }
-                    },
-                )
-            }
 
             //
             // Goals

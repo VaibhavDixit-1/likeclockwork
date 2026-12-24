@@ -92,17 +92,6 @@ class HistoryVm : Vm<HistoryVm.State>() {
         }
     }
 
-    fun moveIntervalToTasks(
-        intervalDb: IntervalDb,
-        dialogsManager: DialogsManager,
-    ) {
-        HistoryFormUtils.moveToTasksUi(
-            intervalDb = intervalDb,
-            dialogsManager = dialogsManager,
-            onSuccess = {},
-        )
-    }
-
     fun deleteInterval(
         intervalDb: IntervalDb,
         dialogsManager: DialogsManager,

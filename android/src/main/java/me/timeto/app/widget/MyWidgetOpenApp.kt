@@ -43,14 +43,8 @@ object MyWidgetOpenApp {
         companion object {
 
             fun parse(raw: String): AppAction? = when {
-                raw == "new-task" -> NewTask
                 raw == "open-calendar" -> OpenCalendar
-                raw.startsWith("open-task-folder:") -> OpenTaskFolder(
-                    taskFolderId = raw.split(":")[1].toInt(),
-                )
-                raw.startsWith("open-note-folder:") -> OpenNoteFolder(
-                    noteFolderId = raw.split(":")[1].toInt(),
-                )
+                raw == "" -> null
                 else -> {
                     reportApi("MyWidgetOpenApp.AppAction.parse(): Invalid App Action $raw")
                     return null
@@ -60,16 +54,6 @@ object MyWidgetOpenApp {
 
         ///
 
-        object NewTask : AppAction("new-task")
-
         object OpenCalendar : AppAction("open-calendar")
-
-        data class OpenTaskFolder(
-            val taskFolderId: Int,
-        ) : AppAction("open-task-folder:$taskFolderId")
-
-        data class OpenNoteFolder(
-            val noteFolderId: Int,
-        ) : AppAction("open-note-folder:$noteFolderId")
     }
 }

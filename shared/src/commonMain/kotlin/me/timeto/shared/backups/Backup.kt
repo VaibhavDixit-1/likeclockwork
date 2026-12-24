@@ -35,13 +35,9 @@ object Backup {
             // Data
             "activities" to ActivityDb.selectAll().modelsToJsonArray(),
             "intervals" to IntervalDb.selectDesc(intervalsLimit).modelsToJsonArray(),
-            "projects" to ProjectDb.selectAllSorted().modelsToJsonArray(),
-            "tasks" to TaskDb.selectAsc().modelsToJsonArray(),
-            "task_tags" to TaskTagDb.selectAll().modelsToJsonArray(),
             "checklists" to ChecklistDb.selectAsc().modelsToJsonArray(),
             "checklist_items" to ChecklistItemDb.selectSorted().modelsToJsonArray(),
             "shortcuts" to ShortcutDb.selectAsc().modelsToJsonArray(),
-            "repeatings" to RepeatingDb.selectAsc().modelsToJsonArray(),
             "events" to EventDb.selectAscByTime().modelsToJsonArray(),
             "event_templates" to EventTemplateDb.selectAscSorted().modelsToJsonArray(),
             "note_folders" to NoteFolderDb.selectAllSorted().modelsToJsonArray(),
@@ -60,14 +56,10 @@ object Backup {
 
             val json = Json.parseToJsonElement(jString)
 
-            db.taskQueries.deleteAll()
-            db.taskTagQueries.deleteAll()
-            db.projectQueries.deleteAll()
             db.intervalQueries.deleteAll()
             db.activityQueries.deleteAll()
             db.eventQueries.deleteAll()
             db.eventTemplateQueries.deleteAll()
-            db.repeatingQueries.deleteAll()
             db.checklistItemQueries.deleteAll()
             db.checklistQueries.deleteAll()
             db.shortcutQueries.deleteAll()
@@ -76,39 +68,15 @@ object Backup {
             db.kVQueries.deleteAll()
 
             json.mapJsonArray("activities") { ActivityDb.backupable__restore(it) }
-            json.jsonObject["projects"]?.jsonArray?.forEach { ProjectDb.backupable__restore(it) }
-            val folderActivities = json.jsonObject["task_folders"]?.jsonArray.orEmpty()
-                .mapNotNull<JsonElement, Pair<Int, Int>> { folder ->
-                    val values = folder.jsonArray
-                    values.getIntOrNull(2)?.let { values.getInt(0) to it }
-                }
-                .toMap()
-            json.mapJsonArray("tasks") { task ->
-                if (task.size > 2 && !task[1].jsonPrimitive.isString) {
-                    val values = task.toMutableList()
-                    val activityId = folderActivities[values[1].jsonPrimitive.int]
-                    if (activityId != null) {
-                        val oldText = values[2].jsonPrimitive.content
-                        if (!oldText.contains("{{goal_"))
-                            values[2] = JsonPrimitive("$oldText {{goal_$activityId}}")
-                    }
-                    TaskDb.backupable__restore(JsonArray(values))
-                } else {
-                    TaskDb.backupable__restore(task)
-                }
-            }
             json.mapJsonArray("intervals") { IntervalDb.backupable__restore(it) }
-            json.jsonObject["task_tags"]?.jsonArray?.forEach { TaskTagDb.backupable__restore(it) }
             json.mapJsonArray("checklists") { ChecklistDb.backupable__restore(it) }
             json.mapJsonArray("checklist_items") { ChecklistItemDb.backupable__restore(it) }
             json.mapJsonArray("shortcuts") { ShortcutDb.backupable__restore(it) }
-            json.mapJsonArray("repeatings") { RepeatingDb.backupable__restore(it) }
             json.mapJsonArray("events") { EventDb.backupable__restore(it) }
             json.mapJsonArray("event_templates") { EventTemplateDb.backupable__restore(it) }
             json.mapJsonArray("note_folders") { NoteFolderDb.backupable__restore(it) }
             json.mapJsonArray("notes") { NoteDb.backupable__restore(it) }
             json.mapJsonArray("kv") { KvDb.backupable__restore(it) }
-            TaskTagDb.migrateLegacyTextTags__needTransaction()
         }
     }
 

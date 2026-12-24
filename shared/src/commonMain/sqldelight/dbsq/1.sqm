@@ -1,2 +1,0 @@
-ALTER TABLE ActivitySQ RENAME COLUMN deadline TO timer;
-ALTER TABLE IntervalSQ RENAME COLUMN deadline TO timer;

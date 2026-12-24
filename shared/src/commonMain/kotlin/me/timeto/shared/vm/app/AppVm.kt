@@ -37,8 +37,6 @@ class AppVm : Vm<AppVm.State>() {
 
             initKmpDeferred.await()
 
-            TaskTagDb.migrateLegacyTextTags()
-
             if (!Cache.isLateInitInitialized())
                 fillInitData()
 
@@ -72,12 +70,6 @@ class AppVm : Vm<AppVm.State>() {
                 ChecklistDb.selectAsc().forEach { checklistDb ->
                     checklistDb.resetIfNeeded(todayWithDayStartOffset = todayWithDayStartOffset)
                 }
-                RepeatingDb.syncTodaySafe(todayWithDayStartOffset)
-                syncTomorrow(todayWithDayStartOffset)
-            }
-
-            TimeFlows.todayFlow.onEachExIn(this) { today ->
-                EventDb.syncTodaySafe(today)
             }
 
             NotificationsPermission.flow
@@ -116,24 +108,6 @@ private fun performShortcutForInterval(
     val shortcutDb: ShortcutDb = text.textFeatures().shortcutsDb.firstOrNull() ?: return
 
     ShortcutPerformer.perform(shortcutDb)
-}
-
-///
-
-private suspend fun syncTomorrow(todayWithDayStartOffset: Int) {
-    val todayDate = UnixTime.byLocalDay(todayWithDayStartOffset).localDay
-    val dayStartOffsetSeconds: Int = DayStartOffsetUtils.getOffsetSeconds()
-    Cache.tasksDb
-        .filter { it.isTomorrow }
-        .filter {
-            DayStartOffsetUtils.calcDay(
-                time = it.id,
-                dayStartOffsetSeconds = dayStartOffsetSeconds,
-            ) < todayWithDayStartOffset
-        }
-        .forEach { taskDb ->
-            taskDb.updateScheduledDate(todayDate)
-        }
 }
 
 ///

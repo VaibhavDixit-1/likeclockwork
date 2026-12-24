@@ -5,8 +5,7 @@ CREATE TABLE IntervalSq (
     time INTEGER AS Int NOT NULL,
     activity_id INTEGER AS Int NOT NULL,
     note TEXT, -- Nullable!
-    task_id INTEGER AS Int REFERENCES TaskSq(id) ON DELETE SET NULL,
-    project_id TEXT REFERENCES ProjectSq(id) ON DELETE SET NULL
+    task_id TEXT REFERENCES TaskSq(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IntervalSq_time ON IntervalSq(time);
@@ -40,6 +39,12 @@ SELECT *
 FROM IntervalSq
 WHERE time=?;
 
+selectById:
+SELECT *
+FROM IntervalSq
+WHERE id=?
+LIMIT 1;
+
 selectAsc:
 SELECT *
 FROM IntervalSq
@@ -60,8 +65,8 @@ SELECT last_insert_rowid();
 
 insertAutoIncremented:
 INSERT INTO IntervalSq
-(time, activity_id, note, task_id, project_id)
-VALUES (:time, :activityId, :note, :taskId, :projectId);
+(time, activity_id, note, task_id)
+VALUES (:time, :activityId, :note, :taskId);
 
 insertWithId:
 INSERT INTO IntervalSq
@@ -90,9 +95,9 @@ UPDATE IntervalSq
 SET activity_id=:newActivityId
 WHERE activity_id=:oldActivityId;
 
-updateTaskAndProjectById:
+updateTaskById:
 UPDATE IntervalSq
-SET task_id=?, project_id=?
+SET task_id=?
 WHERE id=?;
 
 --

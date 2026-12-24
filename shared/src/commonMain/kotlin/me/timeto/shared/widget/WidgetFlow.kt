@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import me.timeto.shared.db.ChecklistItemDb
 import me.timeto.shared.db.IntervalDb
-import me.timeto.shared.db.TaskDb
 import me.timeto.shared.ioScope
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -26,8 +25,7 @@ object WidgetFlow {
                 combine(
                     ChecklistItemDb.anyChangeFlow(),
                     IntervalDb.anyChangeFlow(),
-                    TaskDb.anyChangeFlow(),
-                ) { _, _, _ ->
+                ) { _, _ ->
                     flow.emit(Uuid.random().toHexString())
                 }.collect()
             } catch (_: Exception) {

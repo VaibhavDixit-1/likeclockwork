@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import me.timeto.appdbsq.TimetomeDB
 
-internal const val DB_NAME = "timetome.db"
+internal const val DB_NAME = "momento.db"
 internal lateinit var db: TimetomeDB
 
 internal suspend fun <T> dbIo(

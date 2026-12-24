@@ -22,8 +22,7 @@ data class IntervalDb(
     val time: Int,
     val activityId: Int,
     val note: String?,
-    val task_id: Int? = null,
-    val project_id: String? = null,
+    val task_id: String? = null,
 ) : Backupable__Item {
 
     companion object : Backupable__Holder {
@@ -103,6 +102,10 @@ data class IntervalDb(
             db.intervalQueries.selectDesc(limit = 1).executeAsOneOrNull()?.toDb()
         }
 
+        suspend fun selectByIdOrNull(id: Int): IntervalDb? = dbIo {
+            db.intervalQueries.selectById(id).executeAsOneOrNull()?.toDb()
+        }
+
         fun selectLastOneOrNullFlow(): Flow<IntervalDb?> = db.intervalQueries
             .selectDesc(limit = 1).asListFlow { toDb() }.map { it.lastOrNull() }
 
@@ -119,15 +122,13 @@ data class IntervalDb(
         suspend fun insertWithValidation(
             activityDb: ActivityDb,
             note: String?,
-            taskId: Int? = null,
-            projectId: String? = null,
+            taskId: String? = null,
         ): IntervalDb = dbIo {
             db.transactionWithResult {
                 insertWithValidation__needTransaction(
                     activityDb = activityDb,
                     note = note,
                     taskId = taskId,
-                    projectId = projectId,
                 )
             }
         }
@@ -135,8 +136,7 @@ data class IntervalDb(
         fun insertWithValidation__needTransaction(
             activityDb: ActivityDb,
             note: String?,
-            taskId: Int? = null,
-            projectId: String? = null,
+            taskId: String? = null,
         ): IntervalDb {
             val time: Int = time()
             val activityId: Int = activityDb.id
@@ -146,7 +146,6 @@ data class IntervalDb(
                 activityId = activityId,
                 note = note,
                 taskId = taskId,
-                projectId = projectId,
             )
             val id: Int =
                 db.intervalQueries.selectLastInsertRowId().executeAsOne().toInt()
@@ -156,89 +155,10 @@ data class IntervalDb(
                 activityId = activityId,
                 note = note,
                 task_id = taskId,
-                project_id = projectId,
             )
         }
 
         ///
-
-        suspend fun pauseLastInterval(): Unit = dbIo {
-            db.transaction {
-
-                val now: Int = time()
-                val intervalDb: IntervalDb =
-                    db.intervalQueries.selectDesc(limit = 1).executeAsOne().toDb()
-                val intervalTf: TextFeatures =
-                    (intervalDb.note ?: "").textFeatures()
-                val intervalDbTimerType: TimerType =
-                    intervalDb.buildTimerType()
-                val activityDb: ActivityDb =
-                    intervalDb.selectActivityDbCached()
-
-                // region tfPaused and tfTimerType
-                val tfPaused: TextFeatures.Paused
-                val tfTimerType: TextFeatures.TimerType
-                when (intervalDbTimerType) {
-                    is TimerType.Timer -> {
-                        val originalTimer: Int =
-                            intervalDbTimerType.timer
-                        tfPaused = intervalTf.paused ?: TextFeatures.Paused(
-                            intervalId = intervalDb.id,
-                            originalTimerType = TextFeatures.TimerType.Timer(originalTimer),
-                        )
-                        val remainingSeconds: Int =
-                            intervalDbTimerType.calcRemainingSeconds(now)
-                        tfTimerType =
-                            if (remainingSeconds <= 0)
-                                TextFeatures.TimerType.OverdueTimer(remainingSeconds.absoluteValue)
-                            else TextFeatures.TimerType.Timer(remainingSeconds)
-                    }
-                    // todo not tested
-                    is TimerType.OverdueTimer -> {
-                        tfPaused = TextFeatures.Paused(
-                            intervalId = intervalDb.id,
-                            originalTimerType = TextFeatures.TimerType.OverdueTimer(
-                                intervalDbTimerType.overdueSeconds
-                            ),
-                        )
-                        tfTimerType = TextFeatures.TimerType.OverdueTimer(
-                            intervalDbTimerType.calcOverdueSeconds(now)
-                        )
-                    }
-                    is TimerType.Stopwatch -> {
-                        val elapsedSeconds: Int =
-                            intervalDbTimerType.calcElapsedSeconds(now)
-                        tfPaused = TextFeatures.Paused(
-                            intervalId = intervalDb.id,
-                            originalTimerType = TextFeatures.TimerType.Stopwatch(startSeconds = elapsedSeconds),
-                        )
-                        tfTimerType = TextFeatures.TimerType.Stopwatch(
-                            startSeconds = elapsedSeconds,
-                        )
-                    }
-                }
-                // endregion
-
-                val pausedTf = (intervalDb.note ?: "").textFeatures().copy(
-                    activityDb = activityDb,
-                    paused = tfPaused,
-                    timerType = tfTimerType,
-                )
-
-                val pausedTaskId: Int = TaskDb.insertWithValidation_transactionRequired(
-                    scheduledDate = Cache.todayTaskScheduleUi.scheduledDate,
-                    text = pausedTf.textWithFeatures(),
-                )
-                val pauseIntervalTf = "Break".textFeatures().copy(
-                    pause = TextFeatures.Pause(pausedTaskId = pausedTaskId),
-                    timerType = TextFeatures.TimerType.Timer(seconds = activityDb.pomodoro_timer),
-                )
-                insertWithValidation__needTransaction(
-                    activityDb = ActivityDb.selectOtherCached(),
-                    note = pauseIntervalTf.textWithFeatures(),
-                )
-            }
-        }
 
         //
         // Backupable Holder
@@ -254,8 +174,7 @@ data class IntervalDb(
                     time = j.getInt(1),
                     activity_id = j.getInt(2),
                     note = j.getStringOrNull(3),
-                    task_id = j.getIntOrNull(4),
-                    project_id = j.getStringOrNull(5),
+                    task_id = j.getStringOrNull(4),
                 )
             )
         }
@@ -300,10 +219,8 @@ data class IntervalDb(
         db.intervalQueries.updateNoteById(id = id, note = newNote)
     }
 
-    suspend fun updateTags(tags: List<String>): Unit = dbIo {
-        db.transaction {
-            TaskTagDb.replaceIntervalTags__needTransaction(id, tags)
-        }
+    suspend fun updateTask(taskId: String?): Unit = dbIo {
+        db.intervalQueries.updateTaskById(task_id = taskId, id = id)
     }
 
     @Throws(UiException::class, CancellationException::class)
@@ -311,14 +228,6 @@ data class IntervalDb(
         db.intervalQueries.updateNoteById(
             id = id,
             note = validateNote(note),
-        )
-    }
-
-    suspend fun updateProject(newProjectId: String?): Unit = dbIo {
-        db.intervalQueries.updateTaskAndProjectById(
-            task_id = task_id,
-            project_id = newProjectId,
-            id = id,
         )
     }
 
@@ -345,31 +254,6 @@ data class IntervalDb(
     }
 
     @Throws(UiException::class, CancellationException::class)
-    suspend fun moveToTasks(): Unit = dbIo {
-        db.transaction {
-            if (db.intervalQueries.selectCount().executeAsOne().toInt() <= 1)
-                throw UiException("The only entry")
-            val activityDb: ActivityDb =
-                ActivityDb.selectAllSync().firstOrNull { it.id == activityId } ?: throw UiException("No activity")
-            val tempText: String =
-                note ?: ""
-            val textTf: TextFeatures = tempText.textFeatures().copy(
-                timerType = when (val timerType = buildTimerType()) {
-                    is TimerType.Timer -> TextFeatures.TimerType.Timer(seconds = timerType.timer)
-                    is TimerType.OverdueTimer -> TextFeatures.TimerType.OverdueTimer(overdueSeconds = timerType.overdueSeconds)
-                    is TimerType.Stopwatch -> TextFeatures.TimerType.Stopwatch(startSeconds = timerType.startSeconds)
-                },
-                activityDb = activityDb,
-            )
-            TaskDb.insertWithValidation_transactionRequired(
-                scheduledDate = Cache.todayTaskScheduleUi.scheduledDate,
-                text = textTf.textWithFeatures(),
-            )
-            db.intervalQueries.deleteById(id)
-        }
-    }
-
-    @Throws(UiException::class, CancellationException::class)
     suspend fun delete(): Unit = dbIo {
         db.transaction {
             if (db.intervalQueries.selectCount().executeAsOne().toInt() <= 1)
@@ -385,7 +269,7 @@ data class IntervalDb(
         id.toString()
 
     override fun backupable__backup(): JsonElement = listOf(
-        id, time, activityId, note, task_id, project_id,
+        id, time, activityId, note, task_id,
     ).toJsonArray()
 
     override fun backupable__update(json: JsonElement) {
@@ -396,9 +280,8 @@ data class IntervalDb(
             activityId = j.getInt(2),
             note = j.getStringOrNull(3),
         )
-        db.intervalQueries.updateTaskAndProjectById(
-            task_id = j.getIntOrNull(4),
-            project_id = j.getStringOrNull(5),
+        db.intervalQueries.updateTaskById(
+            task_id = j.getStringOrNull(4),
             id = j.getInt(0),
         )
     }
@@ -461,7 +344,6 @@ private fun IntervalSq.toDb() = IntervalDb(
     activityId = activity_id,
     note = note,
     task_id = task_id,
-    project_id = project_id,
 )
 
 private fun validateNote(note: String): String? =

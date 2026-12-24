@@ -14,7 +14,8 @@ CREATE TABLE ActivitySq (
     keep_screen_on INTEGER AS Int NOT NULL,
     pomodoro_timer INTEGER AS Int NOT NULL,
     checklist_hint INTEGER AS Int NOT NULL,
-    timer_hints TEXT NOT NULL
+    timer_hints TEXT NOT NULL,
+    archived_at INTEGER AS Int -- Nullable unix seconds
 );
 
 --
@@ -66,6 +67,11 @@ WHERE id=?;
 updateChecklistHintById:
 UPDATE ActivitySq
 SET checklist_hint=?
+WHERE id=?;
+
+updateArchivedAtById:
+UPDATE ActivitySq
+SET archived_at=?
 WHERE id=?;
 
 updateParent:

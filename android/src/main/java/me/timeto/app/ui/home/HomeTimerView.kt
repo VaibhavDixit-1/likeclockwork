@@ -63,7 +63,7 @@ import me.timeto.shared.vm.home.HomeVm
 import me.timeto.shared.DaytimeUi
 import me.timeto.shared.UnixTime
 import me.timeto.shared.launchExIo
-import me.timeto.shared.db.TaskTagDb
+import me.timeto.shared.db.TaskDb
 import me.timeto.shared.time
 import me.timeto.shared.textFeatures
 
@@ -184,28 +184,24 @@ fun HomeTimerView(
             )
         }
 
-        val tagsState = remember(state.intervalDb.id) { mutableStateOf(emptyList<String>()) }
-        LaunchedEffect(state.intervalDb.id) {
-            tagsState.value = TaskTagDb.selectForInterval(state.intervalDb.id)
+        val attachedTaskId: String? = state.intervalDb.task_id
+        var attachedTaskTitle by remember(attachedTaskId) { mutableStateOf<String?>(null) }
+        LaunchedEffect(attachedTaskId) {
+            attachedTaskTitle = attachedTaskId?.let { TaskDb.selectByIdOrNull(it)?.title }
         }
-        val tags = tagsState.value
-        HStack(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            tags.forEach { tag ->
-                TagChip(tag, timerColor) {
-                    navigationFs.push {
-                        TagEditSheet(tags, isAdding = false) { updated ->
-                            tagsState.value = updated
-                            launchExIo { state.intervalDb.updateTags(updated) }
-                        }
-                    }
-                }
-            }
+        val taskTitle = attachedTaskTitle
+        if (taskTitle != null) {
+            Text(
+                text = taskTitle,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = H_PADDING, vertical = 2.dp),
+                color = timerColor,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
 
         AnimatedVisibility(
@@ -301,62 +297,6 @@ fun HomeTimerView(
                 )
             }
         }
-    }
-}
-
-@Composable
-internal fun TagChip(tag: String, color: Color, onClick: () -> Unit) {
-    Text(
-        text = tag,
-        modifier = Modifier
-            .padding(horizontal = 3.dp)
-            .clip(me.timeto.app.ui.roundedShape)
-            .background(color.copy(alpha = .18f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        color = color.copy(alpha = .8f),
-        fontSize = 12.sp,
-    )
-}
-
-@Composable
-internal fun TagEditSheet(
-    initialTags: List<String>,
-    isAdding: Boolean,
-    onSave: (List<String>) -> Unit,
-) {
-    val navigationLayer = LocalNavigationLayer.current
-    var input by remember { mutableStateOf(if (isAdding) "" else initialTags.joinToString(", ")) }
-    val parsed = input.split(Regex("[,\\s]+")).filter { it.isNotBlank() }
-    val invalid = parsed.any { !Regex("[a-z0-9_]+").matches(it) }
-    Screen(bgColor = c.fg) {
-        HeaderSheet(
-            title = if (isAdding) "Add Tag" else "Tags",
-            cancelButton = HeaderSheetButton("Cancel", onClick = { navigationLayer.close() }),
-        )
-        VStack(Modifier.fillMaxWidth().padding(20.dp)) {
-            BasicTextField(
-                value = input,
-                onValueChange = { input = it },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                textStyle = androidx.compose.ui.text.TextStyle(color = c.text, fontSize = 16.sp),
-                decorationBox = { inner ->
-                    if (input.isEmpty()) Text("tag_one, tag_two", color = c.secondaryText)
-                    inner()
-                },
-            )
-            if (invalid) Text("Use lowercase letters, digits, and underscores only", color = c.red)
-        }
-        ZStack(Modifier.weight(1f))
-        BottomRightActionRow(
-            text = "Save",
-            onClick = {
-                if (!invalid) {
-                    onSave((if (isAdding) initialTags + parsed else parsed).distinct())
-                    navigationLayer.close()
-                }
-            },
-        )
     }
 }
 

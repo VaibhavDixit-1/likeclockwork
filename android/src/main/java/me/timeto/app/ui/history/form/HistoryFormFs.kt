@@ -250,21 +250,6 @@ fun HistoryFormFs(
                     },
                 )
 
-                SpacerW1()
-
-                FooterPlainButton(
-                    text = HistoryFormUtils.moveToTasksTitle,
-                    color = c.orange,
-                    onClick = {
-                        vm.moveToTasks(
-                            intervalDb = intervalDb,
-                            dialogsManager = navigationFs,
-                            onSuccess = {
-                                navigationLayer.close()
-                            },
-                        )
-                    },
-                )
             }
         }
     }

@@ -22,9 +22,6 @@ import me.timeto.app.toGlanceColorProvider
 import me.timeto.app.ui.c
 import me.timeto.app.widget.MyWidgetOpenApp
 import me.timeto.app.widget.ui.buttons.MyWidgetButtonsView
-import me.timeto.app.widget.ui.home_bar.MyWidgetHomeBarView
-import me.timeto.app.widget.ui.tasks.MyWidgetTasksView
-import me.timeto.shared.vm.home.HomeMode
 import me.timeto.shared.widget.WidgetChecklistUi
 import me.timeto.shared.widget.WidgetUi
 
@@ -97,24 +94,7 @@ fun MyWidgetView(
                         .defaultWeight(),
                 )
             }
-            when (val homeMode = widgetUi.homeBarUi.homeMode) {
-                is HomeMode.TaskFolder -> {
-                    val homeTasksItemsUi = homeMode.homeTasksItemsUi
-                    if (homeTasksItemsUi.isNotEmpty()) {
-                        MyWidgetTasksView(
-                            homeTasksItemsUi = homeTasksItemsUi,
-                            glanceModifier = GlanceModifier
-                                .defaultWeight(),
-                        )
-                    }
-                }
-                is HomeMode.NoteFolder -> {
-                    // todo
-                }
-            }
         }
-
-        MyWidgetHomeBarView(widgetUi.homeBarUi)
 
         MyWidgetButtonsView(widgetUi)
     }

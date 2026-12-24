@@ -13,10 +13,8 @@ object Cache {
     var notesDb = listOf<NoteDb>()
     var noteFoldersDb = listOf<NoteFolderDb>()
     var kvDb = listOf<KvDb>()
-    var tasksDb = listOf<TaskDb>()
     var eventsDb = listOf<EventDb>()
     var eventTemplatesDbSorted = listOf<EventTemplateDb>()
-    var repeatingsDb = listOf<RepeatingDb>()
     var activitiesDb = listOf<ActivityDb>()
 
     lateinit var firstIntervalDb: IntervalDb
@@ -32,14 +30,6 @@ object Cache {
         this.firstIntervalDb = firstInterval
         this.lastIntervalDb = lastInterval
     }
-
-    ///
-
-    val todayTaskScheduleUi: TaskScheduleUi get() = TaskScheduleUi.today
-    val tomorrowTaskScheduleUi: TaskScheduleUi get() = TaskScheduleUi.tomorrow
-    val somedayTaskScheduleUi: TaskScheduleUi get() = TaskScheduleUi.someday
-
-    ///
 
     // todo refactoring to ignore using cache
     private var lastInitScope: CoroutineScope? = null
@@ -71,17 +61,11 @@ object Cache {
         kvDb = KvDb.selectAll()
         KvDb.selectAllFlow().onEachExIn(scope) { kvDb = it }
 
-        tasksDb = TaskDb.selectAsc()
-        TaskDb.selectAscFlow().onEachExIn(scope) { tasksDb = it }
-
         eventsDb = EventDb.selectAscByTime()
         EventDb.selectAscByTimeFlow().onEachExIn(scope) { eventsDb = it }
 
         eventTemplatesDbSorted = EventTemplateDb.selectAscSorted()
         EventTemplateDb.selectAscSortedFlow().onEachExIn(scope) { eventTemplatesDbSorted = it }
-
-        repeatingsDb = RepeatingDb.selectAsc()
-        RepeatingDb.selectAscFlow().onEachExIn(scope) { repeatingsDb = it }
 
         activitiesDb = ActivityDb.selectAll()
         ActivityDb.selectAllFlow().onEachExIn(scope) { activitiesDb = it }

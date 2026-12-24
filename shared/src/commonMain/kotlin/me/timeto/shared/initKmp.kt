@@ -8,13 +8,16 @@ import dbsq.ChecklistSQ
 import dbsq.EventSQ
 import dbsq.EventTemplateSQ
 import dbsq.IntervalSq
+import dbsq.ListSq
 import dbsq.NoteFolderSq
 import dbsq.NoteSq
 import dbsq.ProjectSq
-import dbsq.RepeatingSQ
 import dbsq.ShortcutSQ
+import dbsq.TagSq
+import dbsq.TaskChecklistItemSq
 import dbsq.TaskSq
-import dbsq.TaskTagSq
+import dbsq.TickTickLinkSq
+import dbsq.TickTickListLinkSq
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import me.timeto.appdbsq.TimetomeDB
@@ -29,6 +32,7 @@ internal fun initKmp(
     db = TimetomeDB(
         driver = sqlDriver,
         ActivitySqAdapter = ActivitySq.Adapter(
+            IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
@@ -60,16 +64,6 @@ internal fun initKmp(
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
-            IntColumnAdapter,
-        ),
-        RepeatingSQAdapter = RepeatingSQ.Adapter(
-            IntColumnAdapter,
-            IntColumnAdapter,
-            IntColumnAdapter,
-            IntColumnAdapter,
-            IntColumnAdapter,
-            IntColumnAdapter,
-            IntColumnAdapter,
         ),
         ShortcutSQAdapter = ShortcutSQ.Adapter(
             IntColumnAdapter,
@@ -77,9 +71,29 @@ internal fun initKmp(
         TaskSqAdapter = TaskSq.Adapter(
             IntColumnAdapter,
             IntColumnAdapter,
-        ),
-        TaskTagSqAdapter = TaskTagSq.Adapter(
             IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+        ),
+        TaskChecklistItemSqAdapter = TaskChecklistItemSq.Adapter(
+            IntColumnAdapter,
+            IntColumnAdapter,
+        ),
+        TickTickLinkSqAdapter = TickTickLinkSq.Adapter(
+            IntColumnAdapter,
+        ),
+        TickTickListLinkSqAdapter = TickTickListLinkSq.Adapter(
+            IntColumnAdapter,
+        ),
+        ListSqAdapter = ListSq.Adapter(
+            IntColumnAdapter,
+            IntColumnAdapter,
+        ),
+        TagSqAdapter = TagSq.Adapter(
             IntColumnAdapter,
         ),
         NoteSqAdapter = NoteSq.Adapter(
@@ -98,7 +112,15 @@ internal fun initKmp(
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
+            IntColumnAdapter,
         ),
+    )
+    db.listQueries.insertOrIgnore(
+        id = "inbox",
+        name = "Inbox",
+        color = null,
+        sort_order = 0,
+        activity_id = null,
     )
     SystemInfo.instance = systemInfo
     TimeFlows.launchFlows()

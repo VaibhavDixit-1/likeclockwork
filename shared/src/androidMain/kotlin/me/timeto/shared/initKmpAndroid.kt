@@ -2,6 +2,7 @@ package me.timeto.shared
 
 import android.app.Application
 import android.os.Build
+import androidx.sqlite.db.SupportSQLiteDatabase
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import me.timeto.appdbsq.TimetomeDB
 import me.timeto.shared.db.DB_NAME
@@ -26,5 +27,15 @@ fun initKmpAndroid(
         device = deviceName,
         flavor = flavor,
     )
-    initKmp(AndroidSqliteDriver(TimetomeDB.Schema, application, DB_NAME), systemInfo)
+    val driver = AndroidSqliteDriver(
+        schema = TimetomeDB.Schema,
+        context = application,
+        name = DB_NAME,
+        callback = object : AndroidSqliteDriver.Callback(TimetomeDB.Schema) {
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                db.setForeignKeyConstraintsEnabled(true)
+            }
+        },
+    )
+    initKmp(driver, systemInfo)
 }

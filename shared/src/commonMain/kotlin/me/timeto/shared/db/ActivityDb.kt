@@ -28,6 +28,7 @@ import me.timeto.shared.getIntOrNull
 import me.timeto.shared.getString
 import me.timeto.shared.getStringOrNull
 import me.timeto.shared.textFeatures
+import me.timeto.shared.time
 import me.timeto.shared.toBoolean10
 import me.timeto.shared.toInt10
 import me.timeto.shared.toJsonArray
@@ -49,6 +50,7 @@ data class ActivityDb(
     val pomodoro_timer: Int,
     val checklist_hint: Int,
     val timer_hints: String,
+    val archived_at: Int? = null,
 ) : Backupable__Item {
 
     companion object : Backupable__Holder {
@@ -131,6 +133,7 @@ data class ActivityDb(
                     pomodoro_timer = pomodoroTimer,
                     checklist_hint = 0,
                     timer_hints = timerHints.joinToString(","),
+                    archived_at = null,
                 )
                 db.activityQueries.insert(activitySq)
                 activitySq.toDb()
@@ -175,6 +178,7 @@ data class ActivityDb(
                     pomodoro_timer = j.getInt(11),
                     checklist_hint = j.getInt(12),
                     timer_hints = j.getString(13),
+                    archived_at = j.getIntOrNull(14),
                 )
             )
         }
@@ -182,6 +186,9 @@ data class ActivityDb(
 
     val isOther: Boolean =
         type_id == Type.other.id
+
+    val isArchived: Boolean =
+        archived_at != null
 
     // todo catch exception
     val colorRgba: ColorRgba by lazy {
@@ -224,6 +231,14 @@ data class ActivityDb(
 
     suspend fun updateChecklistHint(value: Int): Unit = dbIo {
         db.activityQueries.updateChecklistHintById(checklist_hint = value, id = id)
+    }
+
+    suspend fun archive(): Unit = dbIo {
+        db.activityQueries.updateArchivedAtById(archived_at = time(), id = id)
+    }
+
+    suspend fun unarchive(): Unit = dbIo {
+        db.activityQueries.updateArchivedAtById(archived_at = null, id = id)
     }
 
     suspend fun updateHomeButtonSort(
@@ -305,17 +320,6 @@ data class ActivityDb(
                 oldActivityId = id,
                 newActivityId = replacementActivityId,
             )
-            db.taskQueries.selectAsc().executeAsList().forEach { task ->
-                val textFeatures = task.text.textFeatures()
-                if (textFeatures.activityDb?.id == id) {
-                    db.taskQueries.updateTextById(
-                        text = textFeatures.copy(
-                            activityDb = selectAllSync().first { it.id == replacementActivityId },
-                        ).textWithFeatures(),
-                        id = task.id,
-                    )
-                }
-            }
             db.activityQueries.deleteById(id)
         }
     }
@@ -328,15 +332,6 @@ data class ActivityDb(
         note: String? = null,
     ): IntervalDb {
         val activityDb = this
-
-        TaskDb.selectAsc()
-            .filter { taskDb ->
-                val tf = taskDb.text.textFeatures()
-                taskDb.isToday && (tf.paused != null) && (tf.activityDb?.id == activityDb.id)
-            }
-            .forEach { taskDb ->
-                taskDb.delete()
-            }
 
         return IntervalDb.insertWithValidation(
             activityDb = activityDb,
@@ -367,7 +362,7 @@ data class ActivityDb(
         goal_json, timer, period_json, symbol_raw,
         home_button_sort, color_rgba,
         keep_screen_on, pomodoro_timer,
-        checklist_hint, timer_hints,
+        checklist_hint, timer_hints, archived_at,
     ).toJsonArray()
 
     override fun backupable__update(json: JsonElement) {

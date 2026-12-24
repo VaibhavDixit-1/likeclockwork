@@ -5,14 +5,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.timeto.shared.*
 import me.timeto.shared.db.*
-import me.timeto.shared.limitMin
-import me.timeto.shared.TaskUi
-import me.timeto.shared.time
-import me.timeto.shared.TimerStateUi
 import me.timeto.shared.vm.Vm
-import me.timeto.shared.vm.home.bar.HomeBarUi
-import me.timeto.shared.vm.home.tasks.homeTasksFoldersSorted
-import me.timeto.shared.vm.task_form.TaskFormStrategy
 import kotlin.time.Duration.Companion.milliseconds
 
 class HomeVm : Vm<HomeVm.State>() {
@@ -31,14 +24,7 @@ class HomeVm : Vm<HomeVm.State>() {
     data class State(
         val intervalUi: IntervalUi,
         val isPurple: Boolean,
-        val allTasksUi: List<TaskUi>,
-        val listsContainerSize: ListsContainerSize?,
         val notificationsPermissionUi: NotificationsPermissionUi?,
-        val allRepeatingsDb: List<RepeatingDb>,
-        val allEventsDb: List<EventDb>,
-        val allTaskFoldersUi: List<TaskScheduleUi>,
-        val homeNoteFoldersUi: List<NoteFolderUi>,
-        val homeModePrototype: HomeModePrototype,
         val idToUpdate: Long,
     ) {
 
@@ -49,7 +35,6 @@ class HomeVm : Vm<HomeVm.State>() {
 
         val timerStateUi = TimerStateUi(
             intervalUi = intervalUi,
-            todayTasksDb = allTasksUi.filter { it.taskDb.isToday }.map { it.taskDb },
             isPurple = isPurple,
         )
 
@@ -64,6 +49,8 @@ class HomeVm : Vm<HomeVm.State>() {
                 return@run null
             if (activityDb.checklist_hint > 0)
                 return@run null
+            if (activityDb.isOther)
+                return@run null
             ChecklistHintUi(
                 activityDb = activityDb,
             )
@@ -75,80 +62,6 @@ class HomeVm : Vm<HomeVm.State>() {
             },
             shortcutsDb = tfForTriggers.shortcutsDb,
         )
-
-        val widgetNewTaskFormLogic = TaskFormStrategy.NewTask(
-            activityDb = Cache.activitiesDb.first { it.isOther },
-            taskScheduleUi = Cache.todayTaskScheduleUi,
-        )
-
-        val homeMode: HomeMode = when (homeModePrototype) {
-            is HomeModePrototype.TaskFolder -> HomeMode.TaskFolder(
-                taskScheduleUi = homeModePrototype.taskScheduleUi,
-                allTasksUi = allTasksUi,
-                allRepeatingsDb = allRepeatingsDb,
-                allEventsDb = allEventsDb,
-                allTaskFoldersUi = allTaskFoldersUi,
-                homeNoteFoldersUi = homeNoteFoldersUi,
-            )
-            is HomeModePrototype.NoteFolder -> HomeMode.NoteFolder(
-                noteFolderDb = homeModePrototype.noteFolderDb,
-            )
-        }
-
-        val homeBarUi = HomeBarUi(
-            homeMode = homeMode,
-            taskFoldersUi = allTaskFoldersUi.homeTasksFoldersSorted(),
-            noteFoldersUi = homeNoteFoldersUi,
-        )
-
-        val listsSizes: ListsSizes = run {
-            val lc = listsContainerSize ?: return@run ListsSizes(0f, 0f)
-            //
-            // Only for HomeMode.TaskFolder
-            if (homeMode !is HomeMode.TaskFolder)
-                return@run ListsSizes(0f, 0f)
-            val homeTasksItemsUi = homeMode.homeTasksItemsUi
-            //
-            // No one
-            if (checklistDb == null && homeTasksItemsUi.isEmpty())
-                return@run ListsSizes(0f, 0f)
-            //
-            // Only one
-            if (checklistDb != null && homeTasksItemsUi.isEmpty())
-                return@run ListsSizes(checklist = lc.totalHeight, mainTasks = 0f)
-            if (checklistDb == null && homeTasksItemsUi.isNotEmpty())
-                return@run ListsSizes(checklist = 0f, mainTasks = lc.totalHeight)
-            //
-            // Both
-            checklistDb!!
-            val halfHeight: Float = lc.totalHeight / 2
-            val tasksFullHeight: Float = homeTasksItemsUi.size * lc.itemHeight
-            // Tasks smaller the half
-            if (tasksFullHeight < halfHeight)
-                return@run ListsSizes(
-                    checklist = lc.totalHeight - tasksFullHeight,
-                    mainTasks = tasksFullHeight,
-                )
-            // Tasks bigger the half
-            val checklistCount: Int = checklistDb.getItemsCached().size.limitMin(1)
-            val checklistFullHeight: Float = checklistCount * lc.itemHeight
-            if (checklistFullHeight < halfHeight)
-                return@run ListsSizes(
-                    checklist = checklistFullHeight,
-                    mainTasks = lc.totalHeight - checklistFullHeight,
-                )
-            ListsSizes(checklist = halfHeight, mainTasks = halfHeight)
-        }
-
-        fun startFromTimer(seconds: Int) {
-            launchExIo {
-                activityDb.startInterval(
-                    note = (intervalDb.note ?: "").textFeatures().copy(
-                        timerType = TextFeatures.TimerType.Timer(seconds)
-                    ).textWithFeatures(),
-                )
-            }
-        }
     }
 
     override val state = MutableStateFlow(
@@ -158,18 +71,7 @@ class HomeVm : Vm<HomeVm.State>() {
                 IntervalUi(intervalDb, intervalDb.selectActivityDbCached())
             },
             isPurple = false,
-            allTasksUi = Cache.tasksDb.map { it.toUi() },
-            listsContainerSize = null,
             notificationsPermissionUi = null, // todo init data
-            allRepeatingsDb = Cache.repeatingsDb,
-            allEventsDb = Cache.eventsDb,
-            allTaskFoldersUi = TaskScheduleUi.all,
-            homeNoteFoldersUi = Cache.noteFoldersDb
-                .map { NoteFolderUi(it) }
-                .filter { it.noteFolderDb.onHome },
-            homeModePrototype = HomeModePrototype.TaskFolder(
-                taskScheduleUi = Cache.todayTaskScheduleUi,
-            ),
             idToUpdate = 0,
         )
     )
@@ -181,17 +83,7 @@ class HomeVm : Vm<HomeVm.State>() {
             IntervalDb.selectLastOneOrNullFlow().filterNotNull(),
             ActivityDb.selectAllFlow(),
             NotificationsPermission.flow,
-            RepeatingDb.selectAscFlow(),
-            EventDb.selectAscByTimeFlow(),
-            TaskDb.selectAscFlow(),
-            NoteFolderDb.selectAllSortedFlow(),
-        ) { lastIntervalDb,
-            activitiesDb,
-            notificationsPermission,
-            allRepeatingsDb,
-            allEventsDb,
-            allTasksDb,
-            allNoteFoldersDb ->
+        ) { lastIntervalDb, activitiesDb, notificationsPermission ->
 
             val notificationsPermissionUi: NotificationsPermissionUi? = when (notificationsPermission) {
                 NotificationsPermission.notAsked -> NotificationsPermissionUi.NotAsked
@@ -211,24 +103,11 @@ class HomeVm : Vm<HomeVm.State>() {
                     ),
                     isPurple = if (isNewInterval) false else state.isPurple,
                     notificationsPermissionUi = notificationsPermissionUi,
-                    allRepeatingsDb = allRepeatingsDb,
-                    allEventsDb = allEventsDb,
-                    allTasksUi = allTasksDb.map { it.toUi() },
-                    allTaskFoldersUi = TaskScheduleUi.all,
-                    homeNoteFoldersUi = allNoteFoldersDb
-                        .map { NoteFolderUi(it) }
-                        .filter { it.noteFolderDb.onHome },
-                    homeModePrototype =
-                        if (isNewInterval)
-                            HomeModePrototype.TaskFolder(Cache.todayTaskScheduleUi)
-                        else
-                            state.homeModePrototype,
                 )
             }
         }.launchIn(scopeVm)
 
         showStartScreenFlow.onEachExIn(scopeVm) { togglePurple ->
-            setTodayTaskFolder()
             if (togglePurple) toggleIsPurple()
         }
 
@@ -251,60 +130,9 @@ class HomeVm : Vm<HomeVm.State>() {
         }
     }
 
-    fun updateTaskFolder(taskScheduleUi: TaskScheduleUi) {
-        state.update {
-            it.copy(homeModePrototype = HomeModePrototype.TaskFolder(taskScheduleUi))
-        }
-    }
-
-    fun updateTaskFolderById(taskFolderId: Int) {
-        val taskScheduleUi: TaskScheduleUi = TaskScheduleUi.all
-            .first { it.id == taskFolderId }
-        updateTaskFolder(taskScheduleUi)
-    }
-
-    fun updateNoteFolder(noteFolderUi: NoteFolderUi) {
-        state.update {
-            it.copy(homeModePrototype = HomeModePrototype.NoteFolder(noteFolderUi.noteFolderDb))
-        }
-    }
-
-    fun updateNoteFolderById(noteFolderId: Int) {
-        val noteFolderUi: NoteFolderUi = Cache.noteFoldersDb
-            .first { it.id == noteFolderId }
-            .let { NoteFolderUi(it) }
-        updateNoteFolder(noteFolderUi)
-    }
-
-    fun setTodayTaskFolder() {
-        updateTaskFolder(TaskScheduleUi.today)
-    }
-
-    fun upListsContainerSize(
-        totalHeight: Float,
-        itemHeight: Float,
-    ) {
-        val lc = ListsContainerSize(totalHeight, itemHeight)
-        if (lc == state.value.listsContainerSize)
-            return
-        state.update { it.copy(listsContainerSize = lc) }
-    }
-
     fun toggleIsPurple() {
         state.update { it.copy(isPurple = !it.isPurple) }
     }
-
-    ///
-
-    data class ListsContainerSize(
-        val totalHeight: Float,
-        val itemHeight: Float,
-    )
-
-    data class ListsSizes(
-        val checklist: Float,
-        val mainTasks: Float,
-    )
 
     ///
 

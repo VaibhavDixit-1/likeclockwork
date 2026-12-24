@@ -28,7 +28,6 @@ import me.timeto.app.ui.calendar.list.CalendarListItemView
 import me.timeto.app.ui.events.EventFormFs
 import me.timeto.app.ui.history.form.HistoryFormFs
 import me.timeto.app.ui.navigation.LocalNavigationFs
-import me.timeto.app.ui.repeatings.list.RepeatingsListItemView
 import me.timeto.shared.vm.calendar.CalendarDayVm
 import me.timeto.shared.UnixTime.StringComponent
 import me.timeto.shared.textFeatures
@@ -94,17 +93,6 @@ fun CalendarDayView(
             )
         }
 
-        state.tasks.forEach { task ->
-            HStack(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING_HALF, vertical = 4.dp)
-                    .background(c.gray5, roundedShape).padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("○", color = c.blue, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                Text(task.text, modifier = Modifier.padding(start = 10.dp), color = c.text, fontSize = 14.sp, maxLines = 2)
-            }
-        }
-
         state.intervals.forEach { interval ->
             HStack(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING_HALF, vertical = 3.dp)
@@ -137,18 +125,6 @@ fun CalendarDayView(
                             withTopDivider = !isFirst,
                             clip = RectangleShape,
                             modifier = Modifier,
-                        )
-                    }
-                }
-
-                is CalendarDayVm.ItemUi.RepeatingUi -> {
-                    key("repeating_${itemUi.repeatingsListRepeatingUi.repeatingDb.id}") {
-                        RepeatingsListItemView(
-                            repeatingUi = itemUi.repeatingsListRepeatingUi,
-                            withTopDivider = !isFirst,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = H_PADDING_HALF),
                         )
                     }
                 }

@@ -2,12 +2,10 @@ package me.timeto.shared
 
 import me.timeto.shared.db.ActivityDb
 import me.timeto.shared.db.IntervalDb
-import me.timeto.shared.db.TaskDb
 import kotlin.math.absoluteValue
 
 class TimerStateUi(
     intervalUi: IntervalUi,
-    todayTasksDb: List<TaskDb>,
     isPurple: Boolean,
 ) {
 
@@ -15,13 +13,12 @@ class TimerStateUi(
 
         suspend fun togglePomodoroStatic() {
             val lastIntervalDb: IntervalDb =
-                IntervalDb.selectLastOneOrNull()!!
+                IntervalDb.selectLastOneOrNull() ?: return
             TimerStateUi(
                 intervalUi = IntervalUi(
                     intervalDb = lastIntervalDb,
                     activityDb = lastIntervalDb.selectActivityDb(),
                 ),
-                todayTasksDb = TaskDb.selectAsc().filter { it.isToday },
                 isPurple = false,
             ).togglePomodoro()
         }
@@ -53,25 +50,8 @@ class TimerStateUi(
     private val intervalNoteTf: TextFeatures? =
         intervalDb.note?.textFeatures()
 
-    private val pausedTaskData: PausedTaskData? = run {
-        if (!activityDb.isOther)
-            return@run null
-        val pausedTaskId: Int =
-            intervalNoteTf?.pause?.pausedTaskId ?: return@run null
-        val pausedTask: TaskDb =
-            todayTasksDb.firstOrNull { it.id == pausedTaskId } ?: return@run null
-        val pausedTaskTf: TextFeatures =
-            pausedTask.text.textFeatures()
-        val pausedTaskTimerType: TextFeatures.TimerType =
-            pausedTaskTf.paused?.originalTimerType ?: return@run null
-        val pausedActivityDb: ActivityDb =
-            pausedTaskTf.activityDb ?: return@run null
-        PausedTaskData(
-            taskDb = pausedTask,
-            activityDb = pausedActivityDb,
-            timerType = pausedTaskTimerType,
-        )
-    }
+    private val breakPaused: TextFeatures.Paused? =
+        intervalNoteTf?.paused?.takeIf { activityDb.isOther }
 
     init {
 
@@ -97,53 +77,58 @@ class TimerStateUi(
             isPurple -> ColorEnum.purple
             isStopwatch -> ColorEnum.white
             isTimerAndFinished -> ColorEnum.red
-            pausedTaskData != null -> ColorEnum.green
+            breakPaused != null -> ColorEnum.green
             else -> ColorEnum.white
         }
 
         note = intervalDb.noteOrActivityName()
-        noteColor = if (pausedTaskData != null) ColorEnum.green else timerColor
+        noteColor = if (breakPaused != null) ColorEnum.green else timerColor
 
         controlsColorEnum = when {
             isPurple -> ColorEnum.purple
             isStopwatch -> ColorEnum.white
             isTimerAndFinished -> ColorEnum.red
-            pausedTaskData != null -> ColorEnum.green
+            breakPaused != null -> ColorEnum.green
             else -> null
         }
     }
 
     fun togglePomodoro() {
         launchExIo {
-            // If Break
-            if (pausedTaskData != null) {
-                val tfTimerType: TextFeatures.TimerType =
-                    when (val pausedTimerType = pausedTaskData.timerType) {
-                        is TextFeatures.TimerType.Timer -> {
-                            val pausedActivityDb: ActivityDb =
-                                pausedTaskData.activityDb
-                            when (val timerType = pausedActivityDb.buildTimerType()) {
-                                ActivityDb.TimerType.TimerPicker,
-                                is ActivityDb.TimerType.FixedTimer,
-                                is ActivityDb.TimerType.StopwatchZero,
-                                is ActivityDb.TimerType.StopwatchDaily ->
-                                    TextFeatures.TimerType.Timer(pausedTimerType.seconds)
-                                ActivityDb.TimerType.RestOfGoal ->
-                                    DayBarsUi.buildToday().buildActivityStats(pausedActivityDb).calcRestOfGoalTfTimerType()
-                                is ActivityDb.TimerType.Daytime ->
-                                    timerType.dayTimeUi.calcTimer()
-                            }
-                        }
-                        // todo not tested
-                        is TextFeatures.TimerType.OverdueTimer -> pausedTimerType
-                        is TextFeatures.TimerType.Stopwatch -> pausedTimerType
-                    }
-                pausedTaskData.taskDb.startInterval(
-                    tfTimerType = tfTimerType,
-                    activityDb = pausedTaskData.activityDb,
-                )
+            if (breakPaused != null) {
+                val pausedInterval: IntervalDb =
+                    IntervalDb.selectByIdOrNull(breakPaused.intervalId) ?: return@launchExIo
+                pausedInterval.selectActivityDb().startTfTimer(breakPaused.originalTimerType)
             } else {
-                IntervalDb.pauseLastInterval()
+                val now: Int = time()
+                val pausedTimerType: TextFeatures.TimerType = when (val timerType = timerType) {
+                    is IntervalDb.TimerType.Timer -> {
+                        val remainingSeconds = timerType.calcRemainingSeconds(now)
+                        if (remainingSeconds >= 0)
+                            TextFeatures.TimerType.Timer(seconds = remainingSeconds)
+                        else
+                            TextFeatures.TimerType.OverdueTimer(overdueSeconds = remainingSeconds.absoluteValue)
+                    }
+                    is IntervalDb.TimerType.OverdueTimer ->
+                        TextFeatures.TimerType.OverdueTimer(
+                            overdueSeconds = timerType.calcOverdueSeconds(now),
+                        )
+                    is IntervalDb.TimerType.Stopwatch ->
+                        TextFeatures.TimerType.Stopwatch(
+                            startSeconds = timerType.calcElapsedSeconds(now),
+                        )
+                }
+                val breakNote: String = "Break".textFeatures().copy(
+                    timerType = TextFeatures.TimerType.Timer(seconds = activityDb.pomodoro_timer),
+                    paused = TextFeatures.Paused(
+                        intervalId = intervalDb.id,
+                        originalTimerType = pausedTimerType,
+                    ),
+                ).textWithFeatures()
+                IntervalDb.insertWithValidation(
+                    activityDb = ActivityDb.selectOtherCached(),
+                    note = breakNote,
+                )
             }
         }
     }
@@ -206,9 +191,3 @@ private fun secondsToString(seconds: Int): String {
     val s: String = hms[2].toString().padStart(2, '0')
     return "$h$m$s"
 }
-
-private data class PausedTaskData(
-    val taskDb: TaskDb,
-    val activityDb: ActivityDb,
-    val timerType: TextFeatures.TimerType,
-)

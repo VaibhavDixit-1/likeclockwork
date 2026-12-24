@@ -1,11 +1,31 @@
 import kotlin.Int;
 
 CREATE TABLE TaskSq (
-    id INTEGER AS Int NOT NULL PRIMARY KEY,
-    text TEXT NOT NULL,
-    scheduled_date INTEGER AS Int,
-    project_id TEXT REFERENCES ProjectSq(id) ON DELETE SET NULL
+    id TEXT NOT NULL PRIMARY KEY,
+    list_id TEXT REFERENCES ListSq(id) ON DELETE SET NULL,
+    parent_id TEXT REFERENCES TaskSq(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    notes TEXT,
+    priority INTEGER AS Int NOT NULL, -- 0/1/3/5
+    start_date TEXT, -- YYYY-MM-DD
+    start_time TEXT, -- HH:mm, NULL means all-day
+    due_date TEXT, -- YYYY-MM-DD
+    due_time TEXT, -- HH:mm, NULL means all-day
+    time_zone TEXT,
+    repeat TEXT, -- RRULE
+    reminders TEXT, -- JSON array
+    sort_order INTEGER AS Int NOT NULL,
+    completed_at INTEGER AS Int,
+    wont_do_at INTEGER AS Int,
+    deleted_at INTEGER AS Int,
+    created_at INTEGER AS Int NOT NULL,
+    modified_at INTEGER AS Int NOT NULL,
+    activity_id INTEGER AS Int REFERENCES ActivitySq(id) ON DELETE SET NULL,
+    timer_seconds INTEGER AS Int NOT NULL
 );
+
+CREATE INDEX TaskSq_parent ON TaskSq(parent_id);
+CREATE INDEX TaskSq_list ON TaskSq(list_id);
 
 --
 -- Select
@@ -15,16 +35,16 @@ SELECT id
 FROM TaskSq
 LIMIT 1;
 
-selectAsc:
+selectAll:
 SELECT *
 FROM TaskSq
-ORDER BY id ASC;
+ORDER BY sort_order ASC, created_at ASC, id ASC;
 
-selectDesc:
+selectNotDeleted:
 SELECT *
 FROM TaskSq
-ORDER BY id DESC
-LIMIT :limit;
+WHERE deleted_at IS NULL
+ORDER BY sort_order ASC, created_at ASC, id ASC;
 
 selectById:
 SELECT *
@@ -32,56 +52,76 @@ FROM TaskSq
 WHERE id=?
 LIMIT 1;
 
+selectByParent:
+SELECT *
+FROM TaskSq
+WHERE parent_id=? AND deleted_at IS NULL
+ORDER BY sort_order ASC, created_at ASC, id ASC;
+
 --
 -- Insert
 
 insert:
 INSERT INTO TaskSq
-(id, text, scheduled_date, project_id)
-VALUES
-(?, ?, ?, ?);
+VALUES ?;
 
 --
 -- Update
 
-updateId:
-UPDATE TaskSq
-SET id=:newId
-WHERE id=:oldId;
-
 updateById:
 UPDATE TaskSq
-SET text=?, scheduled_date=?, project_id=?
+SET list_id=?, parent_id=?, title=?, notes=?, priority=?,
+    start_date=?, start_time=?, due_date=?, due_time=?, time_zone=?,
+    repeat=?, reminders=?, sort_order=?, completed_at=?, wont_do_at=?,
+    deleted_at=?, modified_at=?, activity_id=?, timer_seconds=?
 WHERE id=?;
 
-updateScheduledDateById:
+updateTitleById:
 UPDATE TaskSq
-SET scheduled_date=?
+SET title=?, modified_at=?
 WHERE id=?;
 
-updateProjectById:
+updateNotesById:
 UPDATE TaskSq
-SET project_id=?
+SET notes=?, modified_at=?
 WHERE id=?;
 
-updateTextById:
+updateCompletedAtById:
 UPDATE TaskSq
-SET text=?
+SET completed_at=?, modified_at=?
 WHERE id=?;
 
-updateTextTodoRemove:
+updateDeletedAtById:
 UPDATE TaskSq
-SET text=?
+SET deleted_at=?, modified_at=?
+WHERE id=?;
+
+updateParentById:
+UPDATE TaskSq
+SET parent_id=?, modified_at=?
+WHERE id=?;
+
+updateListById:
+UPDATE TaskSq
+SET list_id=?, modified_at=?
+WHERE id=?;
+
+updateActivityById:
+UPDATE TaskSq
+SET activity_id=?, modified_at=?
+WHERE id=?;
+
+updateSortOrderById:
+UPDATE TaskSq
+SET sort_order=?, modified_at=?
 WHERE id=?;
 
 --
 -- Delete
 
 deleteById:
-DELETE
-FROM TaskSq
+DELETE FROM TaskSq
 WHERE id=?;
 
 deleteAll:
-DELETE
-FROM TaskSq;
+DELETE FROM TaskSq;

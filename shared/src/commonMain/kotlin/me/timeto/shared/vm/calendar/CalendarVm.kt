@@ -1,7 +1,7 @@
 package me.timeto.shared.vm.calendar
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DatePeriod
@@ -11,7 +11,6 @@ import kotlinx.datetime.plus
 import me.timeto.shared.UnixTime
 import me.timeto.shared.Cache
 import me.timeto.shared.db.EventDb
-import me.timeto.shared.db.RepeatingDb
 import me.timeto.shared.textFeatures
 import me.timeto.shared.vm.Vm
 
@@ -43,24 +42,10 @@ class CalendarVm(
 
         val scopeVm = scopeVm()
 
-        combine(
-            EventDb.selectAscByTimeFlow(),
-            RepeatingDb.selectAscFlow(),
-        ) { eventsDb, repeatingsDb ->
+        EventDb.selectAscByTimeFlow().onEach { eventsDb ->
 
             // todo lazy loading
-            val calendarYears = 2
             val todayTime = UnixTime()
-            val today: Int = todayTime.localDay
-
-            val dayRepeatingsDbMap = mutableMapOf<Int, MutableList<RepeatingDb>>()
-            repeatingsDb.filter { it.inCalendar }.forEach { repeatingDb ->
-                repeatingDb.getNextDaysUntilDay(today + (calendarYears * 366)).forEach { day ->
-                    dayRepeatingsDbMap[day]?.apply { add(repeatingDb) } ?: run {
-                        dayRepeatingsDbMap[day] = mutableListOf(repeatingDb)
-                    }
-                }
-            }
 
             val dayEventsDbMap = eventsDb.groupBy { it.getLocalTime().localDay }
 
@@ -80,10 +65,8 @@ class CalendarVm(
                 val days: List<Month.Day> = (firstDay.day..lastDay.day)
                     .mapIndexed { idx, dayOfMonth ->
                         val unixDay: Int = firstDayUnixDay + idx
-                        val allPreviews: List<String> = listOf(
-                            (dayEventsDbMap[unixDay] ?: listOf()).map { it.text.textFeatures().textNoFeatures },
-                            (dayRepeatingsDbMap[unixDay] ?: listOf()).map { it.text.textFeatures().textNoFeatures },
-                        ).flatten()
+                        val allPreviews: List<String> =
+                            (dayEventsDbMap[unixDay] ?: listOf()).map { it.text.textFeatures().textNoFeatures }
                         val previews: List<String> = if (allPreviews.size > 3)
                             allPreviews.take(2) + "+${allPreviews.size - 2}"
                         else

@@ -8,8 +8,6 @@ import me.timeto.shared.UiException
 
 object HistoryFormUtils {
 
-    const val moveToTasksTitle = "Move to Tasks"
-
     fun deleteIntervalUi(
         intervalDb: IntervalDb,
         dialogsManager: DialogsManager,
@@ -22,27 +20,6 @@ object HistoryFormUtils {
                 launchExIo {
                     try {
                         intervalDb.delete()
-                        onSuccess()
-                    } catch (e: UiException) {
-                        dialogsManager.alert(e.uiMessage)
-                    }
-                }
-            },
-        )
-    }
-
-    fun moveToTasksUi(
-        intervalDb: IntervalDb,
-        dialogsManager: DialogsManager,
-        onSuccess: suspend () -> Unit,
-    ) {
-        dialogsManager.confirmation(
-            message = "Are you sure you want to move to tasks \"${intervalDb.noteOrActivityName()}\"",
-            buttonText = "Move",
-            onConfirm = {
-                launchExIo {
-                    try {
-                        intervalDb.moveToTasks()
                         onSuccess()
                     } catch (e: UiException) {
                         dialogsManager.alert(e.uiMessage)

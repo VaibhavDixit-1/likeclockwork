@@ -118,7 +118,6 @@ class EventFormVm(
             onUi {
                 onSuccess()
             }
-            EventDb.syncTodaySafe(UnixTime().localDay)
         } catch (e: UiException) {
             dialogsManager.alert(e.uiMessage)
         }

@@ -41,28 +41,6 @@ data class EventDb(
             )
         }
 
-        suspend fun syncTodaySafe(today: Int): Unit = dbIo {
-            // Select within a transaction to avoid duplicate additions
-            db.transaction {
-                db.eventQueries.selectAscByTime().executeAsList()
-                    .map { it.toDb() }
-                    .filter { it.getLocalTime().localDay <= today }
-                    .sortedBy { event ->
-                        // 00:00 - to the end
-                        if (event.utc_time % 86_400 == 0)
-                            return@sortedBy Int.MAX_VALUE
-                        event.getLocalTime().time
-                    }
-                    .forEach { event ->
-                        TaskDb.insertWithValidation_transactionRequired(
-                            scheduledDate = Cache.todayTaskScheduleUi.scheduledDate,
-                            text = event.prepTextForTask(),
-                        )
-                        db.eventQueries.deleteById(event.id)
-                    }
-            }
-        }
-
         //
         // Backupable Holder
 
@@ -80,11 +58,6 @@ data class EventDb(
             )
         }
     }
-
-    fun prepTextForTask(): String = text
-        .textFeatures()
-        .copy(fromEvent = TextFeatures.FromEvent(getLocalTime()))
-        .textWithFeatures()
 
     fun getLocalTime() =
         UnixTime(utc_time - localUtcOffset)

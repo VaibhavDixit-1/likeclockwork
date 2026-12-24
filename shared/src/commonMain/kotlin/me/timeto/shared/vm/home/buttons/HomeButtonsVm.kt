@@ -16,7 +16,6 @@ import me.timeto.shared.db.IntervalDb
 import me.timeto.shared.db.KvDb
 import me.timeto.shared.textFeatures
 import me.timeto.shared.vm.Vm
-import me.timeto.shared.vm.task_form.TaskFormStrategy
 import kotlin.time.Duration.Companion.milliseconds
 
 class HomeButtonsVm(
@@ -94,6 +93,8 @@ class HomeButtonsVm(
             val allBarsUi: DayBarsUi = DayBarsUi.buildToday()
 
             val activityButtons: List<HomeButtonNoSorted> = Cache.activitiesDb.mapNotNull { activityDb ->
+                if (activityDb.isArchived || activityDb.isOther)
+                    return@mapNotNull null
                 if (!activityDb.buildPeriod().isToday())
                     return@mapNotNull null
 
@@ -120,16 +121,6 @@ class HomeButtonsVm(
                     childActivitiesUi = Cache.activitiesDb
                         .filter { it.parent_id == activityDb.id }
                         .map { HomeButtonType.Activity.ChildActivityUi(it) },
-                    newTaskTodayFormStrategy =
-                        TaskFormStrategy.NewTask(
-                            activityDb = activityDb,
-                            taskScheduleUi = Cache.todayTaskScheduleUi,
-                        ),
-                    newTaskTomorrowFormStrategy =
-                        TaskFormStrategy.NewTask(
-                            activityDb = activityDb,
-                            taskScheduleUi = Cache.tomorrowTaskScheduleUi,
-                        ),
                 )
 
                 HomeButtonNoSorted(

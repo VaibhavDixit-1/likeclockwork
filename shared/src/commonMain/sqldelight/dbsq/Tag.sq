@@ -1,0 +1,36 @@
+import kotlin.Int;
+
+CREATE TABLE TagSq (
+    name TEXT NOT NULL PRIMARY KEY, -- lowercase
+    activity_id INTEGER AS Int REFERENCES ActivitySq(id) ON DELETE SET NULL,
+    project_id TEXT REFERENCES ProjectSq(id) ON DELETE SET NULL,
+    CHECK (activity_id IS NULL OR project_id IS NULL)
+);
+
+selectAll:
+SELECT *
+FROM TagSq
+ORDER BY name COLLATE NOCASE ASC;
+
+selectByName:
+SELECT *
+FROM TagSq
+WHERE name=?
+LIMIT 1;
+
+insertOrIgnore:
+INSERT OR IGNORE INTO TagSq
+(name, activity_id, project_id)
+VALUES (?, ?, ?);
+
+updateMapping:
+UPDATE TagSq
+SET activity_id=?, project_id=?
+WHERE name=?;
+
+deleteByName:
+DELETE FROM TagSq
+WHERE name=?;
+
+deleteAll:
+DELETE FROM TagSq;

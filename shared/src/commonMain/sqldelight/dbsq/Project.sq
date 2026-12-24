@@ -3,16 +3,18 @@ import kotlin.Int;
 CREATE TABLE ProjectSq (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
-    status TEXT NOT NULL,
-    due_date INTEGER AS Int,
-    estimate INTEGER AS Int,
-    sort INTEGER AS Int NOT NULL
+    activity_id INTEGER AS Int REFERENCES ActivitySq(id) ON DELETE SET NULL,
+    due_date TEXT, -- YYYY-MM-DD or NULL
+    archived_at INTEGER AS Int, -- Nullable unix seconds
+    root_task_id TEXT REFERENCES TaskSq(id) ON DELETE SET NULL,
+    created_at INTEGER AS Int NOT NULL,
+    modified_at INTEGER AS Int NOT NULL
 );
 
-selectAllSorted:
+selectAll:
 SELECT *
 FROM ProjectSq
-ORDER BY sort ASC, name COLLATE NOCASE ASC;
+ORDER BY archived_at IS NOT NULL ASC, name COLLATE NOCASE ASC;
 
 selectById:
 SELECT *
@@ -21,12 +23,23 @@ WHERE id=?
 LIMIT 1;
 
 insert:
-INSERT INTO ProjectSq (id, name, status, due_date, estimate, sort)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO ProjectSq
+(id, name, activity_id, due_date, archived_at, root_task_id, created_at, modified_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 updateById:
 UPDATE ProjectSq
-SET name=?, status=?, due_date=?, estimate=?, sort=?
+SET name=?, activity_id=?, due_date=?, modified_at=?
+WHERE id=?;
+
+updateArchivedAtById:
+UPDATE ProjectSq
+SET archived_at=?, modified_at=?
+WHERE id=?;
+
+updateRootTaskById:
+UPDATE ProjectSq
+SET root_task_id=?
 WHERE id=?;
 
 deleteById:

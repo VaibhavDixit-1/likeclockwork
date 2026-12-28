@@ -1,0 +1,57 @@
+package com.likeclockwork.app.ui.footer
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.likeclockwork.app.ui.HStack
+import com.likeclockwork.app.ui.H_PADDING_HALF
+import com.likeclockwork.app.ui.c
+import com.likeclockwork.app.ui.roundedShape
+
+@Composable
+fun BottomRightActionRow(
+    text: String,
+    onClick: () -> Unit,
+) {
+    HStack(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = H_PADDING_HALF, vertical = 8.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BottomRightActionButton(text = text, onClick = onClick)
+    }
+}
+
+@Composable
+fun BottomRightActionButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = text,
+        modifier = Modifier
+            .wrapContentWidth()
+            .clip(roundedShape)
+            .background(c.blue)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .sizeIn(minHeight = 40.dp)
+            .clickable(onClick = onClick),
+        color = c.text,
+        fontWeight = FontWeight.SemiBold,
+    )
+}

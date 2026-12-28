@@ -1,0 +1,5 @@
+package com.likeclockwork.app.widget.ui
+
+import androidx.compose.ui.unit.sp
+
+val myWidgetPrimaryFontSize = 14.sp

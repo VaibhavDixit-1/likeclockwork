@@ -1,3 +1,3 @@
-rootProject.name = "Memento Mori"
+rootProject.name = "Like clockwork"
 include(":android")
 include(":shared")

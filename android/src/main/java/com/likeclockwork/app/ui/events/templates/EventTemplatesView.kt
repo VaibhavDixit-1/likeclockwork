@@ -1,0 +1,103 @@
+package com.likeclockwork.app.ui.events.templates
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.likeclockwork.app.ui.H_PADDING_HALF
+import com.likeclockwork.app.ui.c
+import com.likeclockwork.app.ui.rememberVm
+import com.likeclockwork.app.ui.squircleShape
+import com.likeclockwork.app.ui.navigation.LocalNavigationFs
+import com.likeclockwork.shared.vm.events.templates.EventTemplateUi
+import com.likeclockwork.shared.vm.events.templates.EventTemplatesVm
+
+@Composable
+fun EventTemplatesView(
+    modifier: Modifier,
+    onDone: (EventTemplateUi) -> Unit,
+) {
+
+    val navigationFs = LocalNavigationFs.current
+
+    val (_, state) = rememberVm {
+        EventTemplatesVm()
+    }
+
+    val templatesUi = state.templatesUi
+
+    val scrollState = rememberLazyListState()
+    LaunchedEffect(templatesUi.firstOrNull()?.shortText) {
+        if (templatesUi.isNotEmpty())
+            scrollState.animateScrollToItem(0)
+    }
+
+    LazyRow(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = H_PADDING_HALF),
+        state = scrollState,
+    ) {
+
+        templatesUi.forEach { templateUi ->
+
+            item(key = templateUi.eventTemplateDb.id) {
+                ListButton(
+                    text = templateUi.shortText,
+                    modifier = Modifier
+                        .clip(squircleShape)
+                        .animateItem()
+                        .combinedClickable(
+                            onClick = {
+                                onDone(templateUi)
+                            },
+                            onLongClick = {
+                                navigationFs.push {
+                                    EventTemplateFormFs(
+                                        initEventTemplateDb = templateUi.eventTemplateDb,
+                                    )
+                                }
+                            },
+                        ),
+                )
+            }
+        }
+
+        item(key = "add_template") {
+            ListButton(
+                text = state.newTemplateText,
+                modifier = Modifier
+                    .clip(squircleShape)
+                    .clickable {
+                        navigationFs.push {
+                            EventTemplateFormFs(
+                                initEventTemplateDb = null,
+                            )
+                        }
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ListButton(
+    text: String,
+    modifier: Modifier,
+) {
+    Text(
+        text = text,
+        modifier = modifier
+            .padding(horizontal = H_PADDING_HALF, vertical = 2.dp),
+        color = c.blue,
+        fontSize = 14.sp,
+    )
+}

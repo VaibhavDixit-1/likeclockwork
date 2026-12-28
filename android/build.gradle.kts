@@ -1,16 +1,15 @@
 plugins {
-    kotlin("android")
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
 }
 
 android {
 
-    namespace = "me.timeto.app"
+    namespace = "com.likeclockwork.app"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.momentomori.app"
+        applicationId = "com.likeclockwork.app"
         minSdk = 31
         targetSdk = 37
         versionCode = 626
@@ -20,6 +19,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+isCrunchPngs = false
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
@@ -39,8 +39,6 @@ android {
     }
 
     // https://f-droid.org/en/docs/Reproducible_Builds/#png-crushcrunch
-    packaging.resources { aaptOptions.cruncherEnabled = false }
-
     compileOptions.sourceCompatibility = JavaVersion.VERSION_25
     compileOptions.targetCompatibility = JavaVersion.VERSION_25
 

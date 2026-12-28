@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Icon
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -36,11 +34,12 @@ import androidx.compose.ui.unit.sp
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.H_PADDING
 import com.likeclockwork.app.ui.H_PADDING_HALF
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.ui.halfDpCeil
 import com.likeclockwork.app.ui.halfDpFloor
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.rememberVm
 import com.likeclockwork.app.ui.squircleShape
 import com.likeclockwork.app.ui.Screen
@@ -91,14 +90,14 @@ fun EmojiPickerFs(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
 
-                    Icon(
-                        painter = painterResource(id = R.drawable.sf_magnifyingglass_medium_medium),
+                    AppIcon(
+                        icon = AppIcons.search,
                         contentDescription = "Search",
                         tint = c.tertiaryText,
                         modifier = Modifier
                             .padding(start = 10.dp)
-                            .size(16.dp)
                             .offset(y = -halfDpFloor),
+                        size = 16.dp,
                     )
 
                     BasicTextField(

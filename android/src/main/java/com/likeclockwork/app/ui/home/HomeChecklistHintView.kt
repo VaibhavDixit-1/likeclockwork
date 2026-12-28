@@ -5,20 +5,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.SpacerW1
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.ui.checklists.form.ChecklistFormItemsFs
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.navigation.LocalNavigationFs
 import com.likeclockwork.app.ui.roundedShape
 import com.likeclockwork.shared.vm.home.HomeVm
@@ -60,12 +59,11 @@ fun HomeChecklistHintView(
                     .background(c.white),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    painterResource(id = R.drawable.sf_plus_medium_bold),
+                AppIcon(
+                    icon = AppIcons.plus,
                     contentDescription = "Timer Info",
                     tint = c.black,
-                    modifier = Modifier
-                        .size(10.dp),
+                    size = 10.dp,
                 )
             }
 
@@ -91,12 +89,11 @@ fun HomeChecklistHintView(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                painterResource(id = R.drawable.sf_xmark_small_medium),
+            AppIcon(
+                icon = AppIcons.close,
                 contentDescription = "Timer Info",
                 tint = c.black,
-                modifier = Modifier
-                    .size(10.dp),
+                size = 10.dp,
             )
         }
     }

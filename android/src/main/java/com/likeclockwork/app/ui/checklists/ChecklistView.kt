@@ -7,20 +7,17 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
-import com.likeclockwork.app.R
 import com.likeclockwork.app.Haptic
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.TriggersIconsView
@@ -34,6 +31,8 @@ import com.likeclockwork.app.ui.home.HomeScreen__itemCircleHeight
 import com.likeclockwork.app.ui.home.HomeScreen__itemCircleMarginTrailing
 import com.likeclockwork.app.ui.home.HomeScreen__itemHeight
 import com.likeclockwork.app.ui.home.HomeScreen__primaryFontSize
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.navigation.LocalNavigationFs
 import com.likeclockwork.app.ui.navigation.picker.NavigationPickerItem
 import com.likeclockwork.app.ui.rememberVm
@@ -308,20 +307,18 @@ private fun ChecklistIconView(
         contentAlignment = Alignment.Center,
     ) {
         if (iconType == ChecklistIconType.checked) {
-            Icon(
-                painterResource(id = R.drawable.sf_checkmark_medium_semibold),
+            AppIcon(
+                icon = AppIcons.check,
                 contentDescription = contentDescription,
                 tint = c.black,
-                modifier = Modifier
-                    .size(10.dp),
+                size = 10.dp,
             )
         } else if (iconType == ChecklistIconType.partial) {
-            Icon(
-                painterResource(id = R.drawable.sf_minus_medium_semibold),
+            AppIcon(
+                icon = AppIcons.minus,
                 contentDescription = "Checkbox",
                 tint = c.black,
-                modifier = Modifier
-                    .size(10.dp),
+                size = 10.dp,
             )
         }
     }

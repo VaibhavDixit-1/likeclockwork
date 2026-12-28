@@ -1,0 +1,261 @@
+{
+  "phosphor_ref": "2b75f3ad12b420c9504ef05df8d2564a28f8500e",
+  "icons": {
+    "add": {
+      "phosphor": "plus-circle",
+      "weight": "fill"
+    },
+    "alarm": {
+      "phosphor": "alarm",
+      "weight": "duotone"
+    },
+    "battery_bolt": {
+      "phosphor": "lightning",
+      "weight": "regular"
+    },
+    "battery_bolt_active": {
+      "phosphor": "lightning",
+      "weight": "fill"
+    },
+    "bolt": {
+      "phosphor": "lightning",
+      "weight": "duotone"
+    },
+    "book": {
+      "phosphor": "book-open",
+      "weight": "duotone"
+    },
+    "bulb": {
+      "phosphor": "lightbulb",
+      "weight": "duotone"
+    },
+    "bus": {
+      "phosphor": "bus",
+      "weight": "duotone"
+    },
+    "calendar": {
+      "phosphor": "calendar-blank",
+      "weight": "duotone"
+    },
+    "case": {
+      "phosphor": "briefcase",
+      "weight": "duotone"
+    },
+    "check": {
+      "phosphor": "check",
+      "weight": "bold"
+    },
+    "check_circle": {
+      "phosphor": "check-circle",
+      "weight": "fill"
+    },
+    "chevron_right": {
+      "phosphor": "caret-right",
+      "weight": "bold"
+    },
+    "clock": {
+      "phosphor": "clock",
+      "weight": "duotone"
+    },
+    "close": {
+      "phosphor": "x",
+      "weight": "bold"
+    },
+    "coffee": {
+      "phosphor": "coffee",
+      "weight": "duotone"
+    },
+    "compass": {
+      "phosphor": "compass",
+      "weight": "duotone"
+    },
+    "delete": {
+      "phosphor": "minus-circle",
+      "weight": "fill"
+    },
+    "edit": {
+      "phosphor": "pencil-simple",
+      "weight": "duotone"
+    },
+    "exercise": {
+      "phosphor": "barbell",
+      "weight": "duotone"
+    },
+    "film": {
+      "phosphor": "film-strip",
+      "weight": "duotone"
+    },
+    "flame": {
+      "phosphor": "fire",
+      "weight": "duotone"
+    },
+    "flask": {
+      "phosphor": "flask",
+      "weight": "duotone"
+    },
+    "fork_knife": {
+      "phosphor": "fork-knife",
+      "weight": "duotone"
+    },
+    "game_controller": {
+      "phosphor": "game-controller",
+      "weight": "duotone"
+    },
+    "gear": {
+      "phosphor": "gear",
+      "weight": "duotone"
+    },
+    "graduation_cap": {
+      "phosphor": "graduation-cap",
+      "weight": "duotone"
+    },
+    "graph": {
+      "phosphor": "chart-pie",
+      "weight": "duotone"
+    },
+    "hiking": {
+      "phosphor": "person-simple-hike",
+      "weight": "duotone"
+    },
+    "hockey": {
+      "phosphor": "hockey",
+      "weight": "duotone"
+    },
+    "hourglass": {
+      "phosphor": "hourglass",
+      "weight": "duotone"
+    },
+    "inbox": {
+      "phosphor": "tray",
+      "weight": "duotone"
+    },
+    "instruments": {
+      "phosphor": "wrench",
+      "weight": "duotone"
+    },
+    "meditation": {
+      "phosphor": "person-simple-tai-chi",
+      "weight": "duotone"
+    },
+    "megaphone": {
+      "phosphor": "megaphone",
+      "weight": "duotone"
+    },
+    "minus": {
+      "phosphor": "minus",
+      "weight": "bold"
+    },
+    "moon": {
+      "phosphor": "moon",
+      "weight": "duotone"
+    },
+    "moon_stars": {
+      "phosphor": "moon-stars",
+      "weight": "duotone"
+    },
+    "more": {
+      "phosphor": "dots-three-circle",
+      "weight": "duotone"
+    },
+    "music_note": {
+      "phosphor": "music-note",
+      "weight": "duotone"
+    },
+    "notification_alarm": {
+      "phosphor": "alarm",
+      "weight": "fill"
+    },
+    "notification_timer": {
+      "phosphor": "timer",
+      "weight": "fill"
+    },
+    "notifications_off": {
+      "phosphor": "bell-slash",
+      "weight": "duotone"
+    },
+    "number": {
+      "phosphor": "hash",
+      "weight": "duotone"
+    },
+    "option": {
+      "phosphor": "option",
+      "weight": "duotone"
+    },
+    "pencil_note": {
+      "phosphor": "note-pencil",
+      "weight": "duotone"
+    },
+    "piano": {
+      "phosphor": "piano-keys",
+      "weight": "duotone"
+    },
+    "pin": {
+      "phosphor": "push-pin",
+      "weight": "duotone"
+    },
+    "plus": {
+      "phosphor": "plus",
+      "weight": "bold"
+    },
+    "question": {
+      "phosphor": "question-mark",
+      "weight": "regular"
+    },
+    "rocket": {
+      "phosphor": "rocket-launch",
+      "weight": "duotone"
+    },
+    "search": {
+      "phosphor": "magnifying-glass",
+      "weight": "duotone"
+    },
+    "shortcut": {
+      "phosphor": "arrow-circle-up-right",
+      "weight": "fill"
+    },
+    "shower": {
+      "phosphor": "shower",
+      "weight": "duotone"
+    },
+    "skiing": {
+      "phosphor": "person-simple-ski",
+      "weight": "duotone"
+    },
+    "soccer_ball": {
+      "phosphor": "soccer-ball",
+      "weight": "duotone"
+    },
+    "sort": {
+      "phosphor": "list",
+      "weight": "bold"
+    },
+    "stats": {
+      "phosphor": "chart-pie-slice",
+      "weight": "duotone"
+    },
+    "sun": {
+      "phosphor": "sun",
+      "weight": "duotone"
+    },
+    "surfing": {
+      "phosphor": "waves",
+      "weight": "duotone"
+    },
+    "tennis": {
+      "phosphor": "tennis-ball",
+      "weight": "duotone"
+    },
+    "timer": {
+      "phosphor": "timer",
+      "weight": "duotone"
+    },
+    "tv": {
+      "phosphor": "television",
+      "weight": "duotone"
+    },
+    "unselected": {
+      "phosphor": "circle",
+      "weight": "regular"
+    }
+  }
+}

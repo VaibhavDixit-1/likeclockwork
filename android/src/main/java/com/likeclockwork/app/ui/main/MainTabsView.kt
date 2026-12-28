@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,13 +19,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.motionEventSpy
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.likeclockwork.app.ui.HStack
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.VStack
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
@@ -38,6 +34,9 @@ import com.likeclockwork.app.ui.onePx
 import com.likeclockwork.app.ui.rememberVm
 import com.likeclockwork.app.ui.squircleShape
 import com.likeclockwork.app.ui.timerFont
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIconRef
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.shared.vm.home.HomeVm
 import com.likeclockwork.shared.vm.main.MainTabsVm
 
@@ -89,7 +88,7 @@ fun MainTabsView(
         HStack {
 
             TabButton(
-                icon = R.drawable.chart_pie_slice_duotone,
+                icon = AppIcons.stats,
                 contentDescription = "Stats",
                 isSelected = tab == MainTabEnum.activities,
                 onTouch = {
@@ -137,18 +136,15 @@ fun MainTabsView(
                         batteryUi.colorEnum?.toColor() ?: c.mainTabsMenuSecondary
                     )
 
-                    Icon(
-                        painter = painterResource(
-                            id = if (batteryUi.isHighlighted)
-                                R.drawable.sf_bolt_fill_medium_bold
-                            else
-                                R.drawable.sf_bolt_fill_medium_light
-                        ),
+                    AppIcon(
+                        icon = if (batteryUi.isHighlighted)
+                            AppIcons.batteryBoltActive
+                        else
+                            AppIcons.batteryBolt,
                         contentDescription = "Battery",
                         tint = batteryTextColor.value,
-                        modifier = Modifier
-                            .offset(y = -halfDpFloor)
-                            .size(10.dp),
+                        modifier = Modifier.offset(y = -halfDpFloor),
+                        size = 10.dp,
                     )
 
                     Text(
@@ -174,7 +170,7 @@ fun MainTabsView(
             }
 
             TabButton(
-                icon = R.drawable.sf_ellipsis_circle_medium_thin,
+                icon = AppIcons.more,
                 contentDescription = "Settings",
                 isSelected = tab == MainTabEnum.settings,
                 onTouch = {
@@ -190,16 +186,11 @@ fun MainTabsView(
 
 ///
 
-private val tabButtonModifier: Modifier =
-    Modifier
-        .size(MainTabsView__height)
-        .padding(14.dp)
-
 ///
 
 @Composable
 private fun RowScope.TabButton(
-    @androidx.annotation.DrawableRes icon: Int,
+    icon: AppIconRef,
     contentDescription: String,
     isSelected: Boolean,
     onTouch: () -> Unit,
@@ -215,11 +206,12 @@ private fun RowScope.TabButton(
             },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Icon(
-            painter = painterResource(id = icon),
+        AppIcon(
+            icon = icon,
             contentDescription = contentDescription,
             tint = if (isSelected) c.blue else c.mainTabsMenuSecondary,
-            modifier = tabButtonModifier,
+            modifier = Modifier.padding(14.dp),
+            size = MainTabsView__height - 28.dp,
         )
     }
 }

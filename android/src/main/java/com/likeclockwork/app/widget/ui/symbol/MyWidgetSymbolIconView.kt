@@ -9,7 +9,7 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.layout.size
 import com.likeclockwork.app.toGlanceColorProvider
-import com.likeclockwork.app.ui.symbol.symbolIconResId
+import com.likeclockwork.app.ui.symbol.appIconRef
 import com.likeclockwork.shared.Symbol
 
 @Composable
@@ -20,7 +20,7 @@ fun MyWidgetSymbolIconView(
     glanceModifier: GlanceModifier,
 ) {
     Image(
-        provider = ImageProvider(icon.symbolIconResId()),
+        provider = ImageProvider(icon.appIconRef().res),
         contentDescription = icon.iconEnum.name,
         modifier = glanceModifier
             .size(size),

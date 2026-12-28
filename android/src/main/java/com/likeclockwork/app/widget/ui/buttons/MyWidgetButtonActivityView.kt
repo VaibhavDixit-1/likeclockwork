@@ -23,10 +23,10 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
-import com.likeclockwork.app.R
 import com.likeclockwork.app.toColor
 import com.likeclockwork.app.toGlanceColorProvider
 import com.likeclockwork.app.ui.c
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.onePx
 import com.likeclockwork.app.widget.ui.myWidgetItemCircleHeight
 import com.likeclockwork.app.widget.ui.myWidgetItemHeight
@@ -167,7 +167,7 @@ private fun RightBarView(
                     activity.bgColor.toColor().toGlanceColorProvider()
                 }
                 Image(
-                    provider = ImageProvider(R.drawable.sf_checkmark_medium_semibold),
+                    provider = ImageProvider(AppIcons.check.res),
                     contentDescription = "Checklist completed",
                     modifier = GlanceModifier
                         .size(8.dp),

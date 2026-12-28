@@ -5,20 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.collectAsState
 import com.likeclockwork.app.MainActivity
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.*
 import com.likeclockwork.app.ui.history.HistoryFs
 import com.likeclockwork.app.ui.navigation.LocalNavigationFs
@@ -27,12 +24,15 @@ import com.likeclockwork.app.ui.summary.SummaryChartView
 import com.likeclockwork.app.ui.summary.SummaryFs
 import com.likeclockwork.app.ui.summary.SummaryGraphView
 import com.likeclockwork.shared.vm.summary.SummaryVm
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIconRef
+import com.likeclockwork.app.ui.icons.AppIcons
 
-private enum class StatsView(val icon: Int, val title: String) {
-    History(R.drawable.sf_calendar_medium_regular, "History"),
-    Timeline(R.drawable.ph_clock_thin, "Timeline"),
-    Graph(R.drawable.sf_chart_pie_medium_thin, "Graph"),
-    Donut(R.drawable.chart_pie_slice_duotone, "Donut"),
+private enum class StatsView(val icon: AppIconRef, val title: String) {
+    History(AppIcons.calendar, "History"),
+    Timeline(AppIcons.clock, "Timeline"),
+    Graph(AppIcons.graph, "Graph"),
+    Donut(AppIcons.stats, "Donut"),
 }
 
 @Composable
@@ -134,10 +134,10 @@ fun ActivityScreen(onClose: () -> Unit) {
                             modifier = Modifier.weight(1f).fillMaxHeight().clickable { view = item },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                painter = painterResource(item.icon), contentDescription = item.title,
+                            AppIcon(
+                                icon = item.icon, contentDescription = item.title,
                                 tint = if (view == item) c.blue else c.secondaryText,
-                                modifier = Modifier.size(24.dp),
+                                size = 24.dp,
                             )
                         }
                     }

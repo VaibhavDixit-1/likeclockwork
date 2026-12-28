@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -35,19 +34,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.likeclockwork.app.MainActivity
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.H_PADDING
 import com.likeclockwork.app.ui.VStack
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.ui.squircleShape
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIconRef
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.Screen
 import com.likeclockwork.app.ui.footer.BottomRightActionRow
 import com.likeclockwork.app.ui.header.sheet.HeaderSheet
@@ -114,7 +114,7 @@ fun HomeTimerView(
 
                 TimerAdjustButton(
                     modifier = Modifier.size(40.dp),
-                    iconResId = R.drawable.sf_minus_medium_semibold,
+                    icon = AppIcons.minus,
                     description = "Subtract five minutes",
                     color = timerControlsColor,
                 ) {
@@ -141,7 +141,7 @@ fun HomeTimerView(
 
                 TimerAdjustButton(
                     modifier = Modifier.size(40.dp),
-                    iconResId = R.drawable.sf_plus_medium_bold,
+                    icon = AppIcons.plus,
                     description = "Add five minutes",
                     color = timerControlsColor,
                 ) {
@@ -176,11 +176,12 @@ fun HomeTimerView(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Icon(
-                painter = painterResource(R.drawable.sf_pencil_medium_thin),
+            AppIcon(
+                icon = AppIcons.edit,
                 contentDescription = "Edit entry",
                 tint = timerControlsColor,
-                modifier = Modifier.alpha(.8f).size(16.dp),
+                modifier = Modifier.alpha(.8f),
+                size = 16.dp,
             )
         }
 
@@ -225,7 +226,7 @@ fun HomeTimerView(
 
                 TimerInfoButton(
                     text = UnixTime(intervalDb.time).getStringByComponents(UnixTime.StringComponent.hhmm24),
-                    iconResId = R.drawable.ph_clock_thin,
+                    icon = AppIcons.clock,
                     color = timerControlsColor,
                     onClick = {
                         navigationFs.push {
@@ -254,7 +255,7 @@ fun HomeTimerView(
 
                 TimerInfoButton(
                     text = infoUi.timerText,
-                    iconResId = R.drawable.ph_hourglass_thin,
+                    icon = AppIcons.hourglass,
                     color = timerColor,
                     onClick = {
                         navigationFs.push {
@@ -277,7 +278,7 @@ fun HomeTimerView(
                         is com.likeclockwork.shared.db.IntervalDb.TimerType.OverdueTimer,
                         is com.likeclockwork.shared.db.IntervalDb.TimerType.Stopwatch -> "–"
                     },
-                    iconResId = R.drawable.ph_alarm_thin,
+                    icon = AppIcons.alarm,
                     color = timerColor,
                     onClick = {
                         navigationFs.push {
@@ -314,7 +315,7 @@ private fun updateIntervalTimer(state: HomeVm.State, seconds: Int) {
 @Composable
 private fun TimerAdjustButton(
     modifier: Modifier,
-    iconResId: Int,
+    icon: AppIconRef,
     description: String,
     color: Color,
     onClick: () -> Unit,
@@ -325,11 +326,11 @@ private fun TimerAdjustButton(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = painterResource(iconResId),
+        AppIcon(
+            icon = icon,
             contentDescription = description,
             tint = color,
-            modifier = Modifier.size(16.dp),
+            size = 16.dp,
         )
     }
 }
@@ -347,7 +348,7 @@ private val purpleAnimExit =
 @Composable
 private fun TimerInfoButton(
     text: String,
-    iconResId: Int,
+    icon: AppIconRef,
     color: Color,
     onClick: () -> Unit,
 ) {
@@ -359,11 +360,11 @@ private fun TimerInfoButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(
-            painter = painterResource(iconResId),
+        AppIcon(
+            icon = icon,
             contentDescription = null,
             tint = color,
-            modifier = Modifier.size(16.dp),
+            size = 16.dp,
         )
         Text(
             text = text,

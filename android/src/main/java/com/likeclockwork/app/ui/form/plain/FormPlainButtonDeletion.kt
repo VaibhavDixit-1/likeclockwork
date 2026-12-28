@@ -6,22 +6,22 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.H_PADDING
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.ui.roundedShape
 import com.likeclockwork.app.ui.Divider
+
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.form.form__itemMinHeight
 
 private val deleteIconSize: Dp = 20.dp
@@ -74,12 +74,11 @@ fun FormPlainButtonDeletion(
                         .background(c.white),
                 )
 
-                Icon(
-                    painter = painterResource(id = R.drawable.sf_minus_circle_fill_medium_regular),
+                AppIcon(
+                    icon = AppIcons.delete,
                     contentDescription = "Delete",
                     tint = c.red,
-                    modifier = Modifier
-                        .size(deleteIconSize),
+                    size = deleteIconSize,
                 )
             }
 

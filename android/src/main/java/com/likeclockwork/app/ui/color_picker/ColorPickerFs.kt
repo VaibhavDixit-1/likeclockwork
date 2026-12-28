@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -30,11 +28,12 @@ import androidx.compose.ui.unit.sp
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.H_PADDING
 import com.likeclockwork.app.ui.H_PADDING_HALF
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.VStack
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.goldenRatioDown
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.onePx
 import com.likeclockwork.app.ui.rememberVm
 import com.likeclockwork.app.ui.roundedShape
@@ -203,11 +202,10 @@ fun ColorPickerFs(
                                     enter = fadeIn(),
                                     exit = fadeOut(),
                                 ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.sf_checkmark_medium_medium),
+                                    AppIcon(
+                                        icon = AppIcons.check,
                                         contentDescription = "Selected",
-                                        modifier = Modifier
-                                            .size(16.dp),
+                                        size = 16.dp,
                                         tint = c.white,
                                     )
                                 }

@@ -20,9 +20,9 @@ import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.likeclockwork.app.Haptic
-import com.likeclockwork.app.R
 import com.likeclockwork.app.toGlanceColorProvider
 import com.likeclockwork.app.ui.c
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.shared.widget.WidgetChecklistUi
 
 @Composable
@@ -108,7 +108,7 @@ private fun ChecklistIconView(
 
         if (iconType == ChecklistIconType.checked) {
             Image(
-                provider = ImageProvider(R.drawable.sf_checkmark_medium_semibold),
+                provider = ImageProvider(AppIcons.check.res),
                 contentDescription = "Checkbox",
                 modifier = GlanceModifier
                     .size(9.dp),

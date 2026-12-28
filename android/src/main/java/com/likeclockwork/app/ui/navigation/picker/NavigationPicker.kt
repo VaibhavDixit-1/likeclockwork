@@ -5,23 +5,21 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.likeclockwork.app.ui.HStack
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.ui.halfDpFloor
 import com.likeclockwork.app.ui.Divider
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.navigation.LocalNavigationLayer
 
 @Composable
@@ -70,12 +68,11 @@ fun <T> NavigationPicker(
                                 .width(20.dp),
                         ) {
                             if (item.isSelected) {
-                                Icon(
-                                    painterResource(R.drawable.sf_checkmark_medium_medium),
+                                AppIcon(
+                                    icon = AppIcons.check,
                                     contentDescription = "Selected",
                                     tint = c.white,
-                                    modifier = Modifier
-                                        .size(13.dp),
+                                    size = 13.dp,
                                 )
                             }
                         }

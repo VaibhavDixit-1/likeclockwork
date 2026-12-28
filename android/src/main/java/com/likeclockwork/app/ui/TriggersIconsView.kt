@@ -1,19 +1,17 @@
 package com.likeclockwork.app.ui
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.checklists.ChecklistScreen
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIconRef
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.navigation.LocalNavigationFs
 import com.likeclockwork.shared.db.ChecklistDb
 import com.likeclockwork.shared.db.ShortcutDb
@@ -56,25 +54,25 @@ private fun IconView(
     iconType: IconType,
     onClick: () -> Unit,
 ) {
-    @DrawableRes val icon: Int = when (iconType) {
-        IconType.checklist -> R.drawable.sf_checkmark_circle_fill_medium_regular
-        IconType.shortcut -> R.drawable.sf_arrow_up_forward_circle_fill_medium_regular
+    val icon: AppIconRef = when (iconType) {
+        IconType.checklist -> AppIcons.checkCircle
+        IconType.shortcut -> AppIcons.shortcut
     }
     val color: Color = when (iconType) {
         IconType.checklist -> c.green
         IconType.shortcut -> c.red
     }
-    Icon(
-        painter = painterResource(id = icon),
+    AppIcon(
+        icon = icon,
         contentDescription = null,
         tint = color,
         modifier = Modifier
             .padding(start = 8.dp)
-            .size(18.dp)
             .clip(iconShape)
             .clickable {
                 onClick()
             },
+        size = 18.dp,
     )
 }
 

@@ -8,22 +8,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.likeclockwork.app.MainActivity
-import com.likeclockwork.app.R
 import com.likeclockwork.app.openNotificationSettings
 import com.likeclockwork.app.ui.*
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.shared.reportApi
 import com.likeclockwork.shared.vm.home.HomeVm.NotificationsPermissionUi
 
@@ -40,13 +38,12 @@ fun HomeNotificationsView(
             .padding(start = 12.dp, bottom = 20.dp),
     ) {
 
-        Icon(
-            painter = painterResource(id = R.drawable.sf_bell_slash_medium),
+        AppIcon(
+            icon = AppIcons.notificationsOff,
             contentDescription = "Notifications",
             tint = c.white,
-            modifier = Modifier
-                .align(Alignment.CenterVertically)
-                .size(48.dp),
+            modifier = Modifier.align(Alignment.CenterVertically),
+            size = 48.dp,
         )
 
         VStack(

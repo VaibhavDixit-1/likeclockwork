@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import com.likeclockwork.app.ui.icons.AppIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import com.likeclockwork.shared.LiveActivity
@@ -111,7 +112,7 @@ class TimerNotificationReceiver : BroadcastReceiver() {
 
             NotificationsUtils.NOTIFICATION_ID_BREAK -> {
                 Triple(
-                    R.drawable.readme_notification_timer_checkmark,
+                    AppIcons.checkCircle.res,
                     0x34C759,
                     NotificationsUtils.channelTimerExpired(),
                 )
@@ -119,7 +120,7 @@ class TimerNotificationReceiver : BroadcastReceiver() {
 
             NotificationsUtils.NOTIFICATION_ID_OVERDUE -> {
                 Triple(
-                    R.drawable.readme_notification_alarm,
+                    AppIcons.notificationAlarm.res,
                     0x0055FF,
                     NotificationsUtils.channelTimerOverdue(),
                 )
@@ -127,7 +128,7 @@ class TimerNotificationReceiver : BroadcastReceiver() {
 
             in NotificationsUtils.NOTIFICATION_ID_NO_ACTIVITY_RANGE -> {
                 Triple(
-                    R.drawable.readme_notification_alarm,
+                    AppIcons.notificationAlarm.res,
                     0x0055FF,
                     NotificationsUtils.channelTimerOverdue(),
                 )

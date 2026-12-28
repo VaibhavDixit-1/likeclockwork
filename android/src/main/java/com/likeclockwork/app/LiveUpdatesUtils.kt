@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.widget.MyWidgetService
 import com.likeclockwork.shared.LiveActivity
 import com.likeclockwork.shared.db.IntervalDb
@@ -43,7 +44,7 @@ object LiveUpdatesUtils {
         )
 
         val notification = NotificationCompat.Builder(App.instance, channel.id)
-            .setSmallIcon(R.drawable.sf_timer_medium_semibold)
+            .setSmallIcon(AppIcons.notificationTimer.res)
             .setOngoing(true)
             .setRequestPromotedOngoing(true)
             .setContentTitle(title)

@@ -11,17 +11,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.likeclockwork.app.R
 import com.likeclockwork.app.toColor
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.ZStack
@@ -37,6 +34,8 @@ import com.likeclockwork.app.ui.home.HomeScreen__itemHeight
 import com.likeclockwork.app.ui.navigation.LocalNavigationFs
 import com.likeclockwork.app.ui.navigation.picker.NavigationPickerItem
 import com.likeclockwork.app.ui.roundedShape
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.symbol.SymbolView
 import com.likeclockwork.app.ui.timer.TimerSheet
 import com.likeclockwork.shared.DaytimeUi
@@ -325,12 +324,11 @@ private fun RightBarView(
                 .background(c.white),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                painterResource(id = R.drawable.sf_checkmark_medium_semibold),
+            AppIcon(
+                icon = AppIcons.check,
                 contentDescription = "Checklist completed",
                 tint = remember(activity.bgColor) { activity.bgColor.toColor() },
-                modifier = Modifier
-                    .size(8.dp),
+                size = 8.dp,
             )
         }
     } else {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -23,18 +22,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.likeclockwork.app.ui.HStack
 import com.likeclockwork.app.ui.H_PADDING
-import com.likeclockwork.app.R
 import com.likeclockwork.app.ui.ZStack
 import com.likeclockwork.app.ui.c
 import com.likeclockwork.app.goldenRatioDown
 import com.likeclockwork.app.Haptic
 import com.likeclockwork.app.ui.roundedShape
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.app.ui.Divider
 import com.likeclockwork.app.ui.form.form__itemMinHeight
 import kotlin.math.absoluteValue
@@ -100,12 +99,11 @@ fun LazyItemScope.FormSortedItemView(
                             .clip(roundedShape)
                             .background(c.white),
                     ) {}
-                    Icon(
-                        painter = painterResource(id = R.drawable.sf_minus_circle_fill_medium_regular),
+                    AppIcon(
+                        icon = AppIcons.delete,
                         contentDescription = "Delete",
                         tint = c.red,
-                        modifier = Modifier
-                            .size(deleteIconSize),
+                        size = deleteIconSize,
                     )
                 }
             }
@@ -158,14 +156,14 @@ fun LazyItemScope.FormSortedItemView(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.sf_line_3_horizontal_medium_light),
+                AppIcon(
+                    icon = AppIcons.sort,
                     contentDescription = "Sort",
                     tint = c.secondaryText,
                     modifier = Modifier
                         .padding(end = H_PADDING)
-                        .padding(start = H_PADDING) // To tap area
-                        .size(20.dp)
+                        .padding(start = H_PADDING), // To tap area
+                    size = 20.dp,
                 )
             }
         }

@@ -4,13 +4,15 @@ CREATE TABLE ListSq (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
     color TEXT,
-    sort_order INTEGER AS Int NOT NULL,
-    activity_id INTEGER AS Int REFERENCES ActivitySq(id) ON DELETE SET NULL
+    sort_order INTEGER AS Int NOT NULL DEFAULT 0,
+    activity_id INTEGER AS Int,
+    deleted_at INTEGER AS Int
 );
 
 selectAll:
 SELECT *
 FROM ListSq
+WHERE deleted_at IS NULL
 ORDER BY sort_order ASC, name COLLATE NOCASE ASC;
 
 selectById:
@@ -21,8 +23,8 @@ LIMIT 1;
 
 insertOrIgnore:
 INSERT OR IGNORE INTO ListSq
-(id, name, color, sort_order, activity_id)
-VALUES (?, ?, ?, ?, ?);
+(id, name, color, sort_order, activity_id, deleted_at)
+VALUES (?, ?, ?, ?, ?, NULL);
 
 updateById:
 UPDATE ListSq

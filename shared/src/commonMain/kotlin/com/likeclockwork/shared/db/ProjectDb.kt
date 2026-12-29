@@ -12,6 +12,7 @@ data class ProjectDb(
     val due_date: String?,
     val archived_at: Int?,
     val root_task_id: String?,
+    val deleted_at: Int?,
     val created_at: Int,
     val modified_at: Int,
 ) {
@@ -45,6 +46,7 @@ data class ProjectDb(
                 due_date = normalizeDate(dueDate),
                 archived_at = null,
                 root_task_id = null,
+                deleted_at = null,
                 created_at = now,
                 modified_at = now,
             )
@@ -55,6 +57,7 @@ data class ProjectDb(
                 due_date = projectDb.due_date,
                 archived_at = projectDb.archived_at,
                 root_task_id = projectDb.root_task_id,
+                deleted_at = projectDb.deleted_at,
                 created_at = projectDb.created_at,
                 modified_at = projectDb.modified_at,
             )
@@ -110,6 +113,7 @@ private fun ProjectSq.toDb() = ProjectDb(
     due_date = due_date,
     archived_at = archived_at,
     root_task_id = root_task_id,
+    deleted_at = deleted_at,
     created_at = created_at,
     modified_at = modified_at,
 )

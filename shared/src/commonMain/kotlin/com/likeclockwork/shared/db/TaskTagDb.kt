@@ -14,6 +14,9 @@ data class TaskTagDb(
             db.taskTagQueries.selectAll().executeAsList().map { it.toDb() }
         }
 
+        fun selectAllFlow(): Flow<List<TaskTagDb>> =
+            db.taskTagQueries.selectAll().asListFlow { toDb() }
+
         suspend fun selectForTask(taskId: String): List<String> = dbIo {
             db.taskTagQueries.selectByTaskId(taskId).executeAsList().map { it.tag }
         }

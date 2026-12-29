@@ -1,0 +1,48 @@
+import kotlin.Int;
+
+CREATE TABLE SyncLinkSq (
+    adapter TEXT NOT NULL,
+    entity TEXT NOT NULL,
+    local_id TEXT NOT NULL,
+    remote_id TEXT NOT NULL,
+    remote_parent TEXT,
+    etag TEXT,
+    base_snapshot TEXT,
+    synced_at INTEGER AS Int NOT NULL,
+    PRIMARY KEY (adapter, entity, local_id)
+);
+
+CREATE INDEX SyncLinkSq_remote ON SyncLinkSq(adapter, entity, remote_id);
+
+selectByLocal:
+SELECT *
+FROM SyncLinkSq
+WHERE adapter=? AND entity=? AND local_id=?
+LIMIT 1;
+
+selectByRemote:
+SELECT *
+FROM SyncLinkSq
+WHERE adapter=? AND entity=? AND remote_id=?
+LIMIT 1;
+
+selectByAdapterEntity:
+SELECT *
+FROM SyncLinkSq
+WHERE adapter=? AND entity=?;
+
+upsert:
+INSERT OR REPLACE INTO SyncLinkSq
+(adapter, entity, local_id, remote_id, remote_parent, etag, base_snapshot, synced_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteByLocal:
+DELETE FROM SyncLinkSq
+WHERE adapter=? AND entity=? AND local_id=?;
+
+deleteByAdapter:
+DELETE FROM SyncLinkSq
+WHERE adapter=?;
+
+deleteAll:
+DELETE FROM SyncLinkSq;

@@ -2,14 +2,16 @@ import kotlin.Int;
 
 CREATE TABLE TagSq (
     name TEXT NOT NULL PRIMARY KEY, -- lowercase
-    activity_id INTEGER AS Int REFERENCES ActivitySq(id) ON DELETE SET NULL,
-    project_id TEXT REFERENCES ProjectSq(id) ON DELETE SET NULL,
+    activity_id INTEGER AS Int,
+    project_id TEXT,
+    deleted_at INTEGER AS Int,
     CHECK (activity_id IS NULL OR project_id IS NULL)
 );
 
 selectAll:
 SELECT *
 FROM TagSq
+WHERE deleted_at IS NULL
 ORDER BY name COLLATE NOCASE ASC;
 
 selectByName:

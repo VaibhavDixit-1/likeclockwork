@@ -1,6 +1,6 @@
 CREATE TABLE TaskTagSq (
-    task_id TEXT NOT NULL REFERENCES TaskSq(id) ON DELETE CASCADE,
-    tag TEXT NOT NULL REFERENCES TagSq(name) ON UPDATE CASCADE ON DELETE CASCADE,
+    task_id TEXT NOT NULL,
+    tag TEXT NOT NULL,
     PRIMARY KEY (task_id, tag)
 );
 
@@ -29,6 +29,10 @@ WHERE task_id=?;
 deleteByTaskAndTag:
 DELETE FROM TaskTagSq
 WHERE task_id=? AND tag=?;
+
+deleteByTag:
+DELETE FROM TaskTagSq
+WHERE tag=?;
 
 deleteAll:
 DELETE FROM TaskTagSq;

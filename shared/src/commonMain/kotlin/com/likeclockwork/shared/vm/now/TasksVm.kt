@@ -67,6 +67,16 @@ class TasksVm : Vm<TasksVm.State>() {
         }
     }
 
+    fun deleteTask(row: Row) {
+        launchExIo {
+            try {
+                row.task.softDelete()
+            } catch (e: Throwable) {
+                setError(e)
+            }
+        }
+    }
+
     fun clearError() {
         state.update { it.copy(error = null) }
     }

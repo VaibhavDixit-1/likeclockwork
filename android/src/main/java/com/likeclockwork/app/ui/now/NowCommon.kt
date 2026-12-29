@@ -1,77 +1,66 @@
 package com.likeclockwork.app.ui.now
 
+import android.util.TypedValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import zone.ien.hig.CupertinoCheckBox
-import zone.ien.hig.CupertinoScaffold
-import zone.ien.hig.CupertinoText
-import zone.ien.hig.CupertinoTopAppBar
-import zone.ien.hig.ExperimentalCupertinoApi
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 import com.likeclockwork.shared.UnixTime
-import zone.ien.hig.theme.CupertinoTheme
 
-@OptIn(ExperimentalCupertinoApi::class)
+/**
+ * Top inset that always clears display cutouts and status bars (even when hidden),
+ * plus ~7.5mm of extra breathing room below the safe area.
+ */
 @Composable
-fun NowScaffold(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    actionTitle: String? = null,
-    actionEnabled: Boolean = true,
-    onAction: (() -> Unit)? = null,
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    CupertinoScaffold(
-        topBar = {
-            CupertinoTopAppBar(
-                title = {
-                    CupertinoText(
-                        text = title,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                },
-                navigationIcon = {
-                    if (onBack != null) {
-                        CupertinoText(
-                            text = "Back",
-                            modifier = Modifier
-                                .clickable(onClick = onBack)
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                            color = CupertinoTheme.colorScheme.accent,
-                        )
-                    }
-                },
-                actions = {
-                    if (actionTitle != null && onAction != null) {
-                        CupertinoText(
-                            text = actionTitle,
-                            modifier = Modifier
-                                .clickable(enabled = actionEnabled, onClick = onAction)
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                            color = if (actionEnabled)
-                                CupertinoTheme.colorScheme.accent
-                            else
-                                CupertinoTheme.colorScheme.tertiaryLabel,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        content(padding)
+fun rememberNowTopPadding(): Dp {
+    val density = LocalDensity.current
+    val context = LocalContext.current
+    val cutoutAndStatus = WindowInsets.displayCutout.union(WindowInsets.statusBars)
+    val safeTopDp = with(density) { cutoutAndStatus.getTop(this).toDp() }
+    val extraDp = with(density) {
+        TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_MM,
+            7.5f,
+            context.resources.displayMetrics,
+        ).toDp()
     }
+    return safeTopDp + extraDp
+}
+
+@Composable
+fun NowSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = title,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 fun dateStringForLocalDay(localDay: Int): String {
@@ -84,25 +73,9 @@ fun dateStringForLocalDay(localDay: Int): String {
 }
 
 @Composable
-fun NowLazyList(
-    padding: PaddingValues,
-    content: LazyListScope.() -> Unit,
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        content = content,
-    )
-}
-
-@OptIn(ExperimentalCupertinoApi::class)
-@Composable
 fun NowNavRow(
     title: String,
     caption: String? = null,
-    padding: PaddingValues = PaddingValues(),
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
@@ -110,36 +83,56 @@ fun NowNavRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(padding)
-            .padding(top = 10.dp, bottom = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            CupertinoText(
+            Text(
                 text = title,
-                color = if (enabled) CupertinoTheme.colorScheme.label else CupertinoTheme.colorScheme.secondaryLabel,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (caption != null) {
-                CupertinoText(
+                Text(
                     text = caption,
-                    color = CupertinoTheme.colorScheme.secondaryLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        CupertinoText(
-            text = "›",
-            color = CupertinoTheme.colorScheme.tertiaryLabel,
+        AppIcon(
+            icon = AppIcons.chevronRight,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            size = 18.dp,
         )
     }
 }
 
-@OptIn(ExperimentalCupertinoApi::class)
+fun LazyListScope.nowErrorSection(
+    error: String?,
+    onDismiss: () -> Unit,
+) {
+    if (error == null)
+        return
+    item {
+        Text(
+            text = "$error (tap to dismiss)",
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onDismiss)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
 @Composable
 fun NowActionableRow(
     title: String,
     caption: String? = null,
     actionLabel: String,
-    padding: PaddingValues = PaddingValues(),
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
@@ -147,147 +140,122 @@ fun NowActionableRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(padding)
-            .padding(top = 10.dp, bottom = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            CupertinoText(
+            Text(
                 text = title,
-                color = if (enabled) CupertinoTheme.colorScheme.label else CupertinoTheme.colorScheme.secondaryLabel,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (caption != null) {
-                CupertinoText(
+                Text(
                     text = caption,
-                    color = CupertinoTheme.colorScheme.secondaryLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        CupertinoText(
+        Text(
             text = actionLabel,
-            color = if (enabled) CupertinoTheme.colorScheme.accent else CupertinoTheme.colorScheme.tertiaryLabel,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (enabled) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-@OptIn(ExperimentalCupertinoApi::class)
+/** Compact outlined field used across the Now edit sheets. */
 @Composable
-fun NowTagRow(
-    tag: String,
-    padding: PaddingValues = PaddingValues(),
-    onRemove: () -> Unit,
+fun NowOutlinedField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    singleLine: Boolean = true,
 ) {
-    NowActionableRow(
-        title = tag,
-        actionLabel = "Remove",
-        padding = padding,
-        onClick = onRemove,
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        singleLine = singleLine,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        textStyle = MaterialTheme.typography.bodyMedium,
+        shape = MaterialTheme.shapes.small,
     )
 }
 
-@OptIn(ExperimentalCupertinoApi::class)
+/** Dropdown row with a trailing check on the selected value. */
 @Composable
-fun NowCheckRow(
-    title: String,
-    checked: Boolean,
-    depth: Int = 0,
-    padding: PaddingValues = PaddingValues(),
+fun NowDropdownItem(
+    text: String,
+    selected: Boolean,
     onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        onClick = onClick,
+        trailingIcon = if (selected) {
+            {
+                AppIcon(
+                    icon = AppIcons.check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    size = 18.dp,
+                )
+            }
+        } else {
+            null
+        },
+    )
+}
+
+/**
+ * Header row inside an edit sheet: close button, title, trailing actions.
+ * Callers pass different title styles so sheets do not all look alike.
+ */
+@Composable
+fun NowSheetHeader(
+    title: String,
+    titleStyle: TextStyle,
+    onClose: () -> Unit,
+    trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(padding)
-            .padding(
-                start = (depth * 20).dp,
-                end = 0.dp,
-                top = 6.dp,
-                bottom = 6.dp,
-            ),
+            .padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CupertinoCheckBox(
-            checked = checked,
-            onCheckedChange = null,
-        )
-        CupertinoText(
+        IconButton(onClick = onClose) {
+            AppIcon(
+                icon = AppIcons.close,
+                contentDescription = "Close",
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
             text = title,
-            modifier = Modifier.padding(start = 12.dp),
-            color = if (checked) CupertinoTheme.colorScheme.tertiaryLabel else CupertinoTheme.colorScheme.label,
+            modifier = Modifier.weight(1f),
+            style = titleStyle,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
         )
-    }
-}
-
-@OptIn(ExperimentalCupertinoApi::class)
-@Composable
-fun NowTaskRow(
-    title: String,
-    checked: Boolean,
-    depth: Int = 0,
-    padding: PaddingValues = PaddingValues(),
-    onToggle: (Boolean) -> Unit,
-    onOpen: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(padding)
-            .padding(
-                start = (depth * 20).dp,
-                end = 0.dp,
-                top = 2.dp,
-                bottom = 2.dp,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CupertinoCheckBox(
-            checked = checked,
-            onCheckedChange = onToggle,
-        )
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = onOpen)
-                .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-        ) {
-            CupertinoText(
-                text = title,
-                color = if (checked) CupertinoTheme.colorScheme.tertiaryLabel else CupertinoTheme.colorScheme.label,
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalCupertinoApi::class)
-@Composable
-fun NowAttachRow(
-    title: String,
-    subtitle: String,
-    attached: Boolean,
-    padding: PaddingValues = PaddingValues(),
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(padding)
-            .padding(top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            CupertinoText(text = title)
-            CupertinoText(
-                text = subtitle,
-                color = CupertinoTheme.colorScheme.secondaryLabel,
-            )
-        }
-        if (attached) {
-            CupertinoText(
-                text = "Attached",
-                color = CupertinoTheme.colorScheme.accent,
-            )
-        }
+        trailing()
     }
 }

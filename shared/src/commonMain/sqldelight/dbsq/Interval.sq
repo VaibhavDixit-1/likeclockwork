@@ -5,7 +5,7 @@ CREATE TABLE IntervalSq (
     time INTEGER AS Int NOT NULL,
     activity_id INTEGER AS Int NOT NULL,
     note TEXT, -- Nullable!
-    task_id TEXT REFERENCES TaskSq(id) ON DELETE SET NULL
+    task_id TEXT
 );
 
 CREATE INDEX IntervalSq_time ON IntervalSq(time);

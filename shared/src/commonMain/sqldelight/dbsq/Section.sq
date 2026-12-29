@@ -1,0 +1,46 @@
+import kotlin.Int;
+
+CREATE TABLE SectionSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    list_id TEXT NOT NULL DEFAULT 'inbox',
+    name TEXT NOT NULL,
+    sort_order INTEGER AS Int NOT NULL DEFAULT 0,
+    deleted_at INTEGER AS Int
+);
+
+CREATE INDEX SectionSq_list ON SectionSq(list_id);
+
+selectAll:
+SELECT *
+FROM SectionSq
+WHERE deleted_at IS NULL
+ORDER BY sort_order ASC, name COLLATE NOCASE ASC;
+
+selectByListId:
+SELECT *
+FROM SectionSq
+WHERE list_id=? AND deleted_at IS NULL
+ORDER BY sort_order ASC, name COLLATE NOCASE ASC;
+
+selectById:
+SELECT *
+FROM SectionSq
+WHERE id=?
+LIMIT 1;
+
+insert:
+INSERT INTO SectionSq
+(id, list_id, name, sort_order, deleted_at)
+VALUES (?, ?, ?, ?, NULL);
+
+updateById:
+UPDATE SectionSq
+SET list_id=?, name=?, sort_order=?
+WHERE id=?;
+
+deleteById:
+DELETE FROM SectionSq
+WHERE id=?;
+
+deleteAll:
+DELETE FROM SectionSq;

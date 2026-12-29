@@ -20,9 +20,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.darkColors
+import androidx.compose.material3.Text
+import com.likeclockwork.app.ui.theme.LikeClockworkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -168,7 +167,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            MaterialTheme(colors = darkColors()) {
+            LikeClockworkTheme {
 
                 val backupMessage = state.backupMessage
                 if (backupMessage != null)

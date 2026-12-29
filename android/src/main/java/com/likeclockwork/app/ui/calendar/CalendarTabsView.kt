@@ -1,117 +1,103 @@
 package com.likeclockwork.app.ui.calendar
 
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Divider
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.likeclockwork.app.ui.HStack
-import com.likeclockwork.app.ui.H_PADDING
 import com.likeclockwork.app.MainActivity
-import com.likeclockwork.app.ui.VStack
-import com.likeclockwork.app.ui.c
-import com.likeclockwork.app.ui.halfDpCeil
-import com.likeclockwork.app.ui.onePx
-import com.likeclockwork.app.ui.squircleShape
 import com.likeclockwork.app.ui.calendar.list.CalendarListView
-
-private val menuTopPadding: Dp = 8.dp
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
 
 @Composable
 fun CalendarTabsView() {
+    var showAgenda by remember { mutableStateOf(false) }
+    val activity = LocalActivity.current as MainActivity
+    val statusBarHeight: Dp = activity.statusBarHeightFlow.collectAsState().value
 
-    val isCalendarOrList = remember {
-        mutableStateOf(true)
-    }
-
-    val mainActivity = LocalActivity.current as MainActivity
-    val statusBarHeight: Dp =
-        mainActivity.statusBarHeightFlow.collectAsState().value
-
-    VStack(
-        modifier = Modifier
-            .padding(top = statusBarHeight)
-            .fillMaxSize(),
-    ) {
-
-        if (isCalendarOrList.value) {
-            CalendarView(
-                modifier = Modifier
-                    .weight(1f),
-            )
-        } else {
-            CalendarListView(
-                modifier = Modifier
-                    .weight(1f),
-            )
-        }
-
-        Divider()
-
-        HStack(
+    CalendarTheme {
+        Column(
             modifier = Modifier
-                .padding(top = menuTopPadding)
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(top = statusBarHeight)
                 .navigationBarsPadding(),
         ) {
+            if (showAgenda) {
+                CalendarListView(modifier = Modifier.weight(1f))
+            } else {
+                CalendarView(modifier = Modifier.weight(1f))
+            }
 
-            ModeButton(
-                text = "Calendar",
-                modifier = Modifier
-                    .padding(start = H_PADDING - halfDpCeil),
-                isActive = isCalendarOrList.value,
-                onClick = {
-                    isCalendarOrList.value = true
-                },
-            )
-
-            ModeButton(
-                text = "List",
-                modifier = Modifier
-                    .padding(start = 8.dp),
-                isActive = !isCalendarOrList.value,
-                onClick = {
-                    isCalendarOrList.value = false
-                },
-            )
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                tonalElevation = 0.dp,
+            ) {
+                NavigationBarItem(
+                    selected = !showAgenda,
+                    onClick = { showAgenda = false },
+                    icon = {
+                        AppIcon(
+                            icon = AppIcons.calendar,
+                            contentDescription = null,
+                            size = 22.dp,
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Calendar",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                )
+                NavigationBarItem(
+                    selected = showAgenda,
+                    onClick = { showAgenda = true },
+                    icon = {
+                        AppIcon(
+                            icon = AppIcons.agenda,
+                            contentDescription = null,
+                            size = 22.dp,
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Agenda",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                )
+            }
         }
     }
-}
-
-@Composable
-private fun ModeButton(
-    text: String,
-    modifier: Modifier,
-    isActive: Boolean,
-    onClick: () -> Unit,
-) {
-    val bgAnimate =
-        animateColorAsState(if (isActive) c.blue else c.transparent).value
-    Text(
-        text = text,
-        modifier = modifier
-            .clip(shape = squircleShape)
-            .clickable {
-                onClick()
-            }
-            .background(bgAnimate)
-            .padding(horizontal = 7.dp)
-            .padding(top = 2.dp + onePx, bottom = 2.dp),
-        color = if (isActive) c.white else c.text,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-    )
 }

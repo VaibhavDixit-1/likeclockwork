@@ -49,8 +49,7 @@ dependencies {
     implementation(project(":shared"))
     implementation("androidx.core:core:1.19.0")
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.compose.material:material:1.12.1")
-    implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.glance:glance-appwidget:1.2.0")
-    implementation("zone.ien.hig:hig:27.2.6")
+    implementation("androidx.compose.material3:material3:1.5.0-alpha22")
+    implementation("com.kizitonwose.calendar:compose:2.10.1")
 }

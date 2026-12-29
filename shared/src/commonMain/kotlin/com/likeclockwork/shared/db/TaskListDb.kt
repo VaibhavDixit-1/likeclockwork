@@ -32,6 +32,37 @@ data class TaskListDb(
 
         fun selectAllFlow(): Flow<List<TaskListDb>> =
             db.listQueries.selectAll().asListFlow { toDb() }
+
+        suspend fun selectByIdOrNull(id: String): TaskListDb? = dbIo {
+            db.listQueries.selectById(id).executeAsOneOrNull()?.toDb()
+        }
+
+        suspend fun upsertFromSync(
+            id: String,
+            name: String,
+            color: String?,
+            sortOrder: Int,
+        ): TaskListDb = dbIo {
+            val existing = db.listQueries.selectById(id).executeAsOneOrNull()
+            if (existing == null) {
+                db.listQueries.insertOrIgnore(
+                    id = id,
+                    name = name,
+                    color = color,
+                    sort_order = sortOrder,
+                    activity_id = null,
+                )
+            } else {
+                db.listQueries.updateById(
+                    name = name,
+                    color = color,
+                    sort_order = sortOrder,
+                    activity_id = existing.activity_id,
+                    id = id,
+                )
+            }
+            db.listQueries.selectById(id).executeAsOne().toDb()
+        }
     }
 }
 

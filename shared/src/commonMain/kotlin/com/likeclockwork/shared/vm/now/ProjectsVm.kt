@@ -3,6 +3,7 @@ package com.likeclockwork.shared.vm.now
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import com.likeclockwork.shared.db.ActivityDb
 import com.likeclockwork.shared.db.ProjectDb
@@ -35,7 +36,9 @@ class ProjectsVm : Vm<ProjectsVm.State>() {
                 activities = activities,
                 error = state.value.error,
             )
-        }.launchIn(scopeVm())
+        }
+            .onEach { state.value = it }
+            .launchIn(scopeVm())
     }
 
     fun createProject(name: String, activityId: Int?, dueDate: String?) {

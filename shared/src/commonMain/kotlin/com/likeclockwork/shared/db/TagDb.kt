@@ -39,6 +39,14 @@ data class TagDb(
                 name = normalized,
             )
         }
+
+        suspend fun delete(name: String): Unit = dbIo {
+            val normalized = normalizeTag(name)
+            db.transaction {
+                db.taskTagQueries.deleteByTag(normalized)
+                db.tagQueries.deleteByName(normalized)
+            }
+        }
     }
 }
 

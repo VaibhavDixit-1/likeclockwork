@@ -1,131 +1,83 @@
 package com.likeclockwork.app.ui.calendar
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.likeclockwork.app.ui.HStack
-import com.likeclockwork.app.ui.H_PADDING_HALF
-import com.likeclockwork.app.ui.VStack
-import com.likeclockwork.app.ui.c
-import com.likeclockwork.app.ui.onePx
-import com.likeclockwork.app.ui.rememberVm
-import com.likeclockwork.app.ui.roundedShape
-import com.likeclockwork.app.ui.Divider
-import com.likeclockwork.app.ui.SpacerW1
-import com.likeclockwork.app.ui.calendar.list.CalendarListItemView
-import com.likeclockwork.app.ui.events.EventFormFs
-import com.likeclockwork.app.ui.history.form.HistoryFormFs
-import com.likeclockwork.app.ui.navigation.LocalNavigationFs
-import com.likeclockwork.shared.vm.calendar.CalendarDayVm
-import com.likeclockwork.shared.UnixTime.StringComponent
-import com.likeclockwork.shared.textFeatures
+import com.likeclockwork.app.ui.calendar.list.CalendarTimeEntryCard
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
+import com.likeclockwork.shared.db.IntervalDb
+import com.likeclockwork.shared.db.TaskDb
 
 @Composable
 fun CalendarDayView(
     unixDay: Int,
+    tasks: List<TaskDb>,
+    intervals: List<IntervalDb>,
+    modifier: Modifier = Modifier,
 ) {
+    val items = calendarItemsForDay(tasks, intervals, unixDay)
+    val colors = MaterialTheme.colorScheme
 
-    val navigationFs = LocalNavigationFs.current
-
-    val (_, state) = rememberVm(unixDay) {
-        CalendarDayVm(
-            unixDay = unixDay,
-        )
-    }
-
-    VStack(
-        modifier = Modifier
-            // Ignore swipe to action overflow
-            .clipToBounds()
-            .background(c.fg, com.likeclockwork.app.ui.squircleShape),
-    ) {
-
-        Divider(color = c.blue)
-
-        HStack(
-            modifier = Modifier
-                .padding(horizontal = H_PADDING_HALF)
-                .padding(top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (items.isEmpty()) {
             Text(
-                text = state.inNote,
-                color = c.white,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                text = "Nothing scheduled",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 12.dp),
             )
-
-            SpacerW1()
-
-            Text(
-                text = state.newEventText,
-                modifier = Modifier
-                    .clip(roundedShape)
-                    .background(c.blue)
-                    .clickable {
-                        navigationFs.push {
-                            EventFormFs(
-                                initEventDb = null,
-                                initText = null,
-                                initTime = state.initTime,
-                                onDone = {},
+        } else {
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                items(
+                    items,
+                    key = { item -> item.interval?.id ?: "${item.title}:${item.timeLabel}" },
+                ) { item ->
+                    if (item.interval != null) {
+                        CalendarTimeEntryCard(item.interval)
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            AppIcon(
+                                icon = AppIcons.unselected,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                size = 18.dp,
                             )
+                            Text(
+                                text = item.timeLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.primary,
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurface,
+                                )
+                                item.detail?.let {
+                                    Text(
+                                        text = it,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                         }
-                    }
-                    .padding(horizontal = 10.dp)
-                    .padding(top = 2.dp + onePx, bottom = 2.dp),
-                color = c.white,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-            )
-        }
-
-        state.intervals.forEach { interval ->
-            HStack(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING_HALF, vertical = 3.dp)
-                    .background(c.gray5, roundedShape)
-                    .clickable {
-                        navigationFs.push {
-                            HistoryFormFs(initIntervalDb = interval, withNoteAutoFocus = false)
-                        }
-                    }.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(interval.unixTime().getStringByComponents(StringComponent.hhmm24), color = c.blue, fontSize = 12.sp)
-                Text(
-                    text = "${interval.selectActivityDbCached().name.textFeatures().textNoFeatures} · ${(interval.note ?: "").textFeatures().textNoFeatures.ifBlank { "No note" }}",
-                    modifier = Modifier.padding(start = 10.dp),
-                    color = c.text,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                )
-            }
-        }
-
-        state.itemsUi.forEachIndexed { idx, itemUi ->
-            val isFirst: Boolean = idx == 0
-            when (itemUi) {
-                is CalendarDayVm.ItemUi.EventUi -> {
-                    key("event_${itemUi.calendarListEventUi.eventDb.id}") {
-                        CalendarListItemView(
-                            eventUi = itemUi.calendarListEventUi,
-                            withTopDivider = !isFirst,
-                            clip = RectangleShape,
-                            modifier = Modifier,
-                        )
                     }
                 }
             }

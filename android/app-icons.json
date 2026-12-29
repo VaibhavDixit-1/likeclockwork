@@ -5,6 +5,10 @@
       "phosphor": "plus-circle",
       "weight": "fill"
     },
+    "agenda": {
+      "phosphor": "list-bullets",
+      "weight": "duotone"
+    },
     "alarm": {
       "phosphor": "alarm",
       "weight": "duotone"
@@ -35,6 +39,14 @@
     },
     "calendar": {
       "phosphor": "calendar-blank",
+      "weight": "duotone"
+    },
+    "caret_left": {
+      "phosphor": "caret-left",
+      "weight": "duotone"
+    },
+    "caret_right": {
+      "phosphor": "caret-right",
       "weight": "duotone"
     },
     "case": {

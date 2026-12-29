@@ -2,16 +2,17 @@ import kotlin.Int;
 
 CREATE TABLE TaskChecklistItemSq (
     id TEXT NOT NULL PRIMARY KEY,
-    task_id TEXT NOT NULL REFERENCES TaskSq(id) ON DELETE CASCADE,
+    task_id TEXT NOT NULL,
     title TEXT NOT NULL,
     completed_at INTEGER AS Int,
-    sort_order INTEGER AS Int NOT NULL
+    sort_order INTEGER AS Int NOT NULL DEFAULT 0,
+    deleted_at INTEGER AS Int
 );
 
 selectByTaskId:
 SELECT *
 FROM TaskChecklistItemSq
-WHERE task_id=?
+WHERE task_id=? AND deleted_at IS NULL
 ORDER BY sort_order ASC, id ASC;
 
 insert:

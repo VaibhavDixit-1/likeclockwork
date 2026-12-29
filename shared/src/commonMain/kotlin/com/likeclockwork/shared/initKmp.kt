@@ -12,16 +12,19 @@ import dbsq.ListSq
 import dbsq.NoteFolderSq
 import dbsq.NoteSq
 import dbsq.ProjectSq
+import dbsq.SectionSq
 import dbsq.ShortcutSQ
+import dbsq.SyncChangeSq
+import dbsq.SyncLinkSq
 import dbsq.TagSq
 import dbsq.TaskChecklistItemSq
 import dbsq.TaskSq
-import dbsq.TickTickLinkSq
-import dbsq.TickTickListLinkSq
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import com.likeclockwork.appdbsq.likeclockworkDB
 import com.likeclockwork.shared.db.db
+import com.likeclockwork.shared.sync.SyncEngine
+import com.likeclockwork.shared.sync.ticktick.TickTickSyncAdapter
 
 lateinit var initKmpDeferred: Deferred<Unit>
 
@@ -82,18 +85,25 @@ internal fun initKmp(
         TaskChecklistItemSqAdapter = TaskChecklistItemSq.Adapter(
             IntColumnAdapter,
             IntColumnAdapter,
-        ),
-        TickTickLinkSqAdapter = TickTickLinkSq.Adapter(
             IntColumnAdapter,
         ),
-        TickTickListLinkSqAdapter = TickTickListLinkSq.Adapter(
+        SectionSqAdapter = SectionSq.Adapter(
+            IntColumnAdapter,
+            IntColumnAdapter,
+        ),
+        SyncLinkSqAdapter = SyncLinkSq.Adapter(
+            IntColumnAdapter,
+        ),
+        SyncChangeSqAdapter = SyncChangeSq.Adapter(
             IntColumnAdapter,
         ),
         ListSqAdapter = ListSq.Adapter(
             IntColumnAdapter,
             IntColumnAdapter,
+            IntColumnAdapter,
         ),
         TagSqAdapter = TagSq.Adapter(
+            IntColumnAdapter,
             IntColumnAdapter,
         ),
         NoteSqAdapter = NoteSq.Adapter(
@@ -113,6 +123,7 @@ internal fun initKmp(
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
+            IntColumnAdapter,
         ),
     )
     db.listQueries.insertOrIgnore(
@@ -123,6 +134,7 @@ internal fun initKmp(
         activity_id = null,
     )
     SystemInfo.instance = systemInfo
+    SyncEngine.registerAdapter(TickTickSyncAdapter())
     TimeFlows.launchFlows()
     initKmpDeferred = ioScope().async {
         Cache.init()

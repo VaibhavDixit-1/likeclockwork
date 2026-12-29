@@ -105,7 +105,7 @@ fun HomeScreen() {
         HStack(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         ) {
-            androidx.compose.material.Text(
+            androidx.compose.material3.Text(
                 text = "Tasks",
                 modifier = Modifier
                     .clickable {
@@ -116,7 +116,7 @@ fun HomeScreen() {
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 color = c.blue,
             )
-            androidx.compose.material.Text(
+            androidx.compose.material3.Text(
                 text = "Calendar",
                 modifier = Modifier
                     .clickable {

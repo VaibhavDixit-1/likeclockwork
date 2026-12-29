@@ -83,7 +83,7 @@ fun DaytimePickerSheet(
             )
 
             if (withRemove) {
-                androidx.compose.material.Text(
+                androidx.compose.material3.Text(
                     text = "Remove",
                     modifier = Modifier.align(Alignment.Start).padding(start = 16.dp, top = 8.dp)
                         .clip(roundedShape)

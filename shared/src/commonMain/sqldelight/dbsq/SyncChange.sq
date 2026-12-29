@@ -1,0 +1,83 @@
+import kotlin.Int;
+
+CREATE TABLE SyncChangeSq (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    entity TEXT NOT NULL, -- 'task', 'list', 'section', 'tag', 'checklist_item'
+    local_id TEXT NOT NULL,
+    op TEXT NOT NULL, -- 'insert', 'update', 'delete'
+    changed_at INTEGER AS Int NOT NULL
+);
+
+CREATE INDEX SyncChangeSq_entity_local ON SyncChangeSq(entity, local_id);
+
+-- Triggers to record all local writes for sync adapters
+CREATE TRIGGER TaskSq_sync_insert AFTER INSERT ON TaskSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('task', new.id, 'insert', new.modified_at);
+END;
+
+CREATE TRIGGER TaskSq_sync_update AFTER UPDATE ON TaskSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('task', new.id, 'update', new.modified_at);
+END;
+
+CREATE TRIGGER TaskSq_sync_delete AFTER DELETE ON TaskSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('task', old.id, 'delete', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+CREATE TRIGGER ListSq_sync_insert AFTER INSERT ON ListSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('list', new.id, 'insert', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+CREATE TRIGGER ListSq_sync_update AFTER UPDATE ON ListSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('list', new.id, 'update', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+CREATE TRIGGER ListSq_sync_delete AFTER DELETE ON ListSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('list', old.id, 'delete', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+CREATE TRIGGER SectionSq_sync_insert AFTER INSERT ON SectionSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('section', new.id, 'insert', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+CREATE TRIGGER SectionSq_sync_update AFTER UPDATE ON SectionSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('section', new.id, 'update', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+CREATE TRIGGER SectionSq_sync_delete AFTER DELETE ON SectionSq
+BEGIN
+    INSERT INTO SyncChangeSq(entity, local_id, op, changed_at)
+    VALUES ('section', old.id, 'delete', CAST(strftime('%s', 'now') AS INTEGER));
+END;
+
+selectSince:
+SELECT *
+FROM SyncChangeSq
+WHERE id > :cursor
+ORDER BY id ASC;
+
+latestId:
+SELECT COALESCE(MAX(id), 0)
+FROM SyncChangeSq;
+
+deleteUpTo:
+DELETE FROM SyncChangeSq
+WHERE id <= :cursor;
+
+deleteAll:
+DELETE FROM SyncChangeSq;

@@ -1,165 +1,194 @@
 package com.likeclockwork.app.ui.now
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.likeclockwork.app.ui.rememberVm
-import com.likeclockwork.shared.UnixTime
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.likeclockwork.app.ui.icons.AppIcon
+import com.likeclockwork.app.ui.icons.AppIcons
+import com.likeclockwork.shared.textFeatures
 import com.likeclockwork.shared.vm.now.ProjectEditVm
-import zone.ien.hig.CupertinoText
-import zone.ien.hig.ExperimentalCupertinoApi
-import zone.ien.hig.section.items
-import zone.ien.hig.section.link
-import zone.ien.hig.section.section
-import zone.ien.hig.section.sectionTitle
-import zone.ien.hig.section.textField
-import zone.ien.hig.theme.CupertinoTheme
 
-@OptIn(ExperimentalCupertinoApi::class)
 @Composable
-fun ProjectEditScreen(
+fun ProjectEditSheet(
     projectId: String?,
-    onBack: () -> Unit,
+    onClose: () -> Unit,
 ) {
-    val (vm, state) = rememberVm(projectId) {
-        ProjectEditVm(projectId)
-    }
-    var name by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf("") }
-    var activityId by remember { mutableStateOf<Int?>(null) }
-    var isInitialized by remember { mutableStateOf(false) }
+    val vm = remember(projectId) { ProjectEditVm(projectId) }
+    val state by vm.state.collectAsState()
 
-    LaunchedEffect(state.project?.id, projectId) {
+    var name by remember(projectId) { mutableStateOf("") }
+    var dueDate by remember(projectId) { mutableStateOf("") }
+    var activityId by remember(projectId) { mutableStateOf<Int?>(null) }
+    var showActivityMenu by remember(projectId) { mutableStateOf(false) }
+    var initialized by remember(projectId) { mutableStateOf(false) }
+
+    LaunchedEffect(state.project) {
         val project = state.project
-        if (projectId == null) {
-            if (!isInitialized)
-                isInitialized = true
-            return@LaunchedEffect
-        }
-        if (project != null && !isInitialized) {
+        if (project != null && !initialized) {
             name = project.name
-            dueDate = project.due_date.orEmpty()
+            dueDate = project.due_date ?: ""
             activityId = project.activity_id
-            isInitialized = true
+            initialized = true
         }
     }
 
-    val isDueDateValid = dueDate.isBlank() || Regex("\\d{4}-\\d{2}-\\d{2}").matches(dueDate.trim())
-    val today = UnixTime().localDay
+    val selectedActivityName = state.activities
+        .firstOrNull { it.id == activityId }
+        ?.name?.textFeatures()?.textNoFeatures ?: "None"
 
-    NowScaffold(
-        title = if (projectId == null) "New Project" else "Project",
-        onBack = onBack,
-        actionTitle = "Save",
-        actionEnabled = isInitialized && name.isNotBlank() && isDueDateValid,
-        onAction = {
-            vm.save(name, activityId, dueDate)
-            onBack()
-        },
-    ) { padding ->
-        NowLazyList(padding) {
-            section {
-                textField(
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = { CupertinoText(text = "Name") },
-                    singleLine = true,
-                )
-                textField(
-                    value = dueDate,
-                    onValueChange = { dueDate = it },
-                    placeholder = { CupertinoText(text = "YYYY-MM-DD") },
-                    singleLine = true,
-                )
-                if (!isDueDateValid) {
-                    link(
-                        onClick = {},
-                        enabled = false,
-                        title = {
-                            CupertinoText(
-                                text = "Use YYYY-MM-DD",
-                                color = CupertinoTheme.colorScheme.secondaryLabel,
-                            )
-                        },
-                        trailingIcon = {},
+    Column(Modifier.fillMaxSize()) {
+        NowSheetHeader(
+            title = if (projectId == null) "New project" else (state.project?.name ?: "Project"),
+            titleStyle = MaterialTheme.typography.titleLarge,
+            onClose = onClose,
+        ) {
+            FilledIconButton(
+                onClick = {
+                    vm.save(
+                        name = name,
+                        activityId = activityId,
+                        dueDate = dueDate.ifBlank { null },
                     )
-                }
-                link(
-                    onClick = { dueDate = dateStringForLocalDay(today) },
-                    title = { CupertinoText(text = "Today") },
-                    trailingIcon = {},
-                )
-                link(
-                    onClick = { dueDate = dateStringForLocalDay(today + 1) },
-                    title = { CupertinoText(text = "Tomorrow") },
-                    trailingIcon = {},
-                )
-                link(
-                    onClick = { dueDate = "" },
-                    title = { CupertinoText(text = "Clear due date") },
-                    trailingIcon = {},
-                )
-            }
-            section(
-                title = {
-                    CupertinoText(text = "ACTIVITY".sectionTitle())
+                    onClose()
                 },
+                enabled = name.isNotBlank(),
             ) {
+                AppIcon(
+                    icon = AppIcons.check,
+                    contentDescription = "Save project",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            nowErrorSection(state.error, vm::clearError)
+
+            item { NowSectionHeader("Details") }
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    NowOutlinedField(
+                        value = name,
+                        onValueChange = { name = it },
+                        placeholder = "Project name",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    NowOutlinedField(
+                        value = dueDate,
+                        onValueChange = { dueDate = it },
+                        placeholder = "Due date (YYYY-MM-DD)",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
+            item { NowSectionHeader("Activity") }
+            item {
+                Box(Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showActivityMenu = true }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Activity",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = selectedActivityName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showActivityMenu,
+                        onDismissRequest = { showActivityMenu = false },
+                    ) {
+                        NowDropdownItem(
+                            text = "None",
+                            selected = activityId == null,
+                            onClick = {
+                                activityId = null
+                                showActivityMenu = false
+                            },
+                        )
+                        state.activities.forEach { act ->
+                            NowDropdownItem(
+                                text = act.name.textFeatures().textNoFeatures,
+                                selected = activityId == act.id,
+                                onClick = {
+                                    activityId = act.id
+                                    showActivityMenu = false
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            state.project?.let { project ->
+                item { NowSectionHeader("Status") }
                 item {
-                    val rowPadding = it
-                    NowActionableRow(
-                        title = "None",
-                        actionLabel = if (activityId == null) "✓" else "",
-                        padding = rowPadding,
-                        onClick = { activityId = null },
-                    )
-                }
-                items(
-                    items = state.activities,
-                    key = { activity -> activity.id },
-                ) { activity, rowPadding ->
-                    NowActionableRow(
-                        title = activity.name,
-                        actionLabel = if (activityId == activity.id) "✓" else "",
-                        padding = rowPadding,
-                        onClick = { activityId = activity.id },
-                    )
-                }
-            }
-            val project = state.project
-            if (project != null) {
-                section {
-                    link(
-                        onClick = {
-                            if (project.isArchived) vm.unarchive() else vm.archive()
-                            onBack()
-                        },
-                        title = {
-                            CupertinoText(
-                                text = if (project.isArchived) "Unarchive Project" else "Archive Project",
-                                color = CupertinoTheme.colorScheme.accent,
+                    Column {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.padding(start = 16.dp),
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Archived",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
-                        },
-                        trailingIcon = {},
-                    )
-                }
-            }
-            val error = state.error
-            if (error != null) {
-                section {
-                    link(
-                        onClick = { vm.clearError() },
-                        title = {
-                            CupertinoText(
-                                text = error,
-                                color = CupertinoTheme.colorScheme.accent,
+                            Switch(
+                                checked = project.isArchived,
+                                onCheckedChange = {
+                                    if (project.isArchived) vm.unarchive() else vm.archive()
+                                },
                             )
-                        },
-                        trailingIcon = {},
-                    )
+                        }
+                    }
                 }
             }
         }
